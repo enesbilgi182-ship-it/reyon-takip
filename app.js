@@ -14,7 +14,7 @@ function stopScanner(){if(scanTimer)clearTimeout(scanTimer);scanTimer=null;if(sc
 function closeModal(){stopScanner();stopCountScanner();$("#modalBackdrop").hidden=true;$("#modalBody").innerHTML=""}
 function imgTag(p){return p.photo?`<img src="${p.photo}" alt="${esc(p.name)}">`:`<div class="product-placeholder">▧</div>`}
 async function renderDashboard(){const [a,s,p]=await Promise.all([all("aisles"),all("shelves"),all("products")]);$("#totalProducts").textContent=p.length;const low=p.filter(x=>x.stock<x.capacity);$("#lowProducts").textContent=low.length;$("#totalNeed").textContent=low.reduce((n,x)=>n+Math.max(0,x.capacity-x.stock),0);$("#aisleList").innerHTML=a.length?a.map(x=>{const ss=s.filter(y=>y.aisleId===x.id);return `<article class="aisle-card"><div><h3>${esc(x.name)}</h3><p>${ss.length} raf • ${p.filter(z=>ss.some(q=>q.id===z.shelfId)).length} ürün</p></div><button class="secondary" data-open-aisle="${x.id}">Aç →</button></article>`}).join(""):`<div class="empty">Henüz reyon eklenmedi. Başlamak için reyon ekle.</div>`}
-async function renderAisle(){const [a,s,p]=await Promise.all([all("aisles"),all("shelves"),all("products")]);const aisle=a.find(x=>x.id===currentAisleId);if(!aisle){showView("dashboard");return}$("#aisleTitle").textContent=aisle.name;const ss=s.filter(x=>x.aisleId===aisle.id).sort((x,y)=>x.order-y.order);$("#shelfList").innerHTML=ss.length?ss.map(sh=>{const pp=p.filter(x=>x.shelfId===sh.id).sort((x,y)=>x.position-y.position);return `<section class="shelf"><div class="shelf-label"><span>${esc(sh.name)}</span><button class="secondary" data-add-shelf-product="${sh.id}">+ Ürün</button></div><div class="products-on-shelf">${pp.map(pr=>`<button class="product-tile" data-product="${pr.id}">${imgTag(pr)}<strong>${esc(pr.name)}</strong><small>${pr.stock}/${pr.capacity} adet</small></button>`).join("")||'<p class="muted">Bu rafta ürün yok.</p>'}</div></section>`}).join(""):`<div class="empty">Bu reyonda henüz raf yok.</div>`}
+async function renderAisle(){const [a,s,p]=await Promise.all([all("aisles"),all("shelves"),all("products")]);const aisle=a.find(x=>x.id===currentAisleId);if(!aisle){showView("dashboard");return}$("#aisleTitle").textContent=aisle.name;const ss=s.filter(x=>x.aisleId===aisle.id).sort((x,y)=>x.order-y.order);$("#shelfList").innerHTML=ss.length?ss.map(sh=>{const pp=p.filter(x=>x.shelfId===sh.id).sort((x,y)=>(x.position??0)-(y.position??0));return `<section class="shelf"><div class="shelf-label"><span>${esc(sh.name)}</span><button class="secondary" data-add-shelf-product="${sh.id}">+ Ürün</button></div><p class="shelf-hint">Ürünleri yana kaydır. Yerini değiştirmek için basılı tutup sürükle.</p><div class="products-on-shelf" data-shelf-products="${sh.id}">${pp.map(pr=>`<div class="product-slot" draggable="true" data-drag-product="${pr.id}" data-shelf-id="${sh.id}"><button class="product-tile" data-product="${pr.id}">${imgTag(pr)}<strong>${esc(pr.name)}</strong><small>${pr.stock}/${pr.capacity} adet</small></button></div>`).join("")||'<p class="muted">Bu rafta ürün yok.</p>'}</div></section>`}).join(""):`<div class="empty">Bu reyonda henüz raf yok.</div>`}
 function openAisle(id){currentAisleId=id;showView("aisleView");renderAisle()}
 function addAisle(){modal("Reyon ekle",`<form id="aisleForm"><div class="field"><label>Reyon adı</label><input name="name" required placeholder="Örn. İçecek Reyonu"></div><button class="primary full">Reyonu oluştur</button></form>`);$("#aisleForm").onsubmit=async e=>{e.preventDefault();await put("aisles",{id:uid(),name:e.target.name.value.trim()});closeModal();renderDashboard();toast("Reyon oluşturuldu")}}
 async function addShelf(){const ss=await all("shelves");modal("Raf ekle",`<form id="shelfForm"><div class="field"><label>Raf adı / numarası</label><input name="name" required placeholder="Raf 1"></div><button class="primary full">Rafı ekle</button></form>`);$("#shelfForm").onsubmit=async e=>{e.preventDefault();await put("shelves",{id:uid(),aisleId:currentAisleId,name:e.target.name.value.trim(),order:ss.filter(x=>x.aisleId===currentAisleId).length});closeModal();renderAisle();toast("Raf eklendi")}}
@@ -96,8 +96,84 @@ async function startCountScanner(){if(!navigator.mediaDevices?.getUserMedia||!("
 async function findCountProduct(){const code=$("#countBarcodeInput").value.trim();if(!code){toast("Barkod gir.");return}const p=(await all("products")).filter(x=>x.barcode===code);const out=$("#countResult");if(!p.length){out.innerHTML='<p class="muted">Bu barkoda kayıtlı ürün bulunamadı.</p>';return}const [s,a]=await Promise.all([all("shelves"),all("aisles")]);out.innerHTML=`<div class="field"><label>Sayım yapılacak raf</label><select id="countShelf">${p.map((x,i)=>{const sh=s.find(y=>y.id===x.shelfId),ai=sh&&a.find(y=>y.id===sh.aisleId);return `<option value="${i}">${esc(x.name)} — ${esc(ai?.name||"")} / ${esc(sh?.name||"")}</option>`}).join("")}</select></div><div id="countQuantityArea"></div><button class="primary full" id="chooseCountShelf">Rafı seç</button>`;$("#chooseCountShelf").onclick=()=>{const x=p[Number($("#countShelf").value)];$("#countQuantityArea").innerHTML=`<p class="muted">${esc(x.name)} • Mevcut stok: ${x.stock} • Kapasite: ${x.capacity}</p><div class="field"><label>Sayımda bulunan miktar</label><input id="countQty" type="number" min="0" step="1" inputmode="numeric"></div><button class="primary full" id="saveCount">Sayımı kaydet</button>`;$("#saveCount").onclick=async()=>{const el=$("#countQty"),v=Number(el.value);if(el.value===""||!Number.isInteger(v)||v<0){toast("Geçerli miktar gir.");return}x.stock=v;await put("products",x);closeModal();renderDashboard();renderRestock();renderProducts();if($("#aisleView").classList.contains("active"))renderAisle();toast("Sayım kaydedildi")}}}
 async function exportBackup(){const d={version:1,aisles:await all("aisles"),shelves:await all("shelves"),products:await all("products")};const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="reyon-takip-yedek.json";a.click();URL.revokeObjectURL(u);toast("Yedek hazır")}
 async function importBackup(f){try{const d=JSON.parse(await f.text());if(!["aisles","shelves","products"].every(k=>Array.isArray(d[k])))throw 0;for(const k of ["aisles","shelves","products"]){const t=db.transaction(k,"readwrite");t.objectStore(k).clear();d[k].forEach(x=>t.objectStore(k).put(x))}toast("Yedek yüklendi");setTimeout(()=>location.reload(),700)}catch{toast("Yedek okunamadı")}}
+
+let pointerDragTimer=null,pointerDragId=null,pointerDragTarget=null,pointerStartX=0,pointerStartY=0,suppressProductClick=false;
+async function saveShelfOrder(sourceId,targetId){
+  if(!sourceId||!targetId||sourceId===targetId)return;
+  const products=await all("products");
+  const source=products.find(p=>p.id===sourceId),target=products.find(p=>p.id===targetId);
+  if(!source||!target||source.shelfId!==target.shelfId)return;
+  const list=products.filter(p=>p.shelfId===source.shelfId).sort((a,b)=>(a.position??0)-(b.position??0));
+  const from=list.findIndex(p=>p.id===sourceId),to=list.findIndex(p=>p.id===targetId);
+  if(from<0||to<0)return;
+  const [moved]=list.splice(from,1);list.splice(to,0,moved);
+  for(let i=0;i<list.length;i++){list[i].position=i;await put("products",list[i]);}
+  await renderAisle();
+  toast("Raf sıralaması güncellendi");
+}
+function clearPointerDrag(){
+  if(pointerDragTimer)clearTimeout(pointerDragTimer);
+  pointerDragTimer=null;
+  document.querySelectorAll(".product-slot.dragging,.product-slot.drop-target").forEach(x=>x.classList.remove("dragging","drop-target"));
+  pointerDragId=null;pointerDragTarget=null;
+}
+document.addEventListener("pointerdown",e=>{
+  const slot=e.target.closest("[data-drag-product]");
+  if(!slot||e.pointerType==="mouse")return;
+  pointerStartX=e.clientX;pointerStartY=e.clientY;
+  const id=slot.dataset.dragProduct;
+  pointerDragTimer=setTimeout(()=>{
+    pointerDragId=id;pointerDragTarget=id;suppressProductClick=true;
+    slot.classList.add("dragging");
+    if(navigator.vibrate)navigator.vibrate(35);
+  },480);
+});
+document.addEventListener("pointermove",e=>{
+  if(!pointerDragId){
+    if(pointerDragTimer&&(Math.abs(e.clientX-pointerStartX)>12||Math.abs(e.clientY-pointerStartY)>12)){
+      clearTimeout(pointerDragTimer);pointerDragTimer=null;
+    }
+    return;
+  }
+  e.preventDefault();
+  const under=document.elementFromPoint(e.clientX,e.clientY);
+  const target=under?.closest("[data-drag-product]");
+  document.querySelectorAll(".product-slot.drop-target").forEach(x=>x.classList.remove("drop-target"));
+  if(target&&target.dataset.shelfId===document.querySelector(`[data-drag-product="${CSS.escape(pointerDragId)}"]`)?.dataset.shelfId){
+    pointerDragTarget=target.dataset.dragProduct;
+    target.classList.add("drop-target");
+  }
+},{passive:false});
+document.addEventListener("pointerup",async()=>{
+  if(pointerDragTimer){clearTimeout(pointerDragTimer);pointerDragTimer=null;}
+  if(pointerDragId){
+    const from=pointerDragId,to=pointerDragTarget;
+    clearPointerDrag();
+    if(from&&to&&from!==to)await saveShelfOrder(from,to);
+    setTimeout(()=>{suppressProductClick=false},250);
+  }
+});
+document.addEventListener("pointercancel",clearPointerDrag);
+document.addEventListener("dragstart",e=>{
+  const slot=e.target.closest("[data-drag-product]");if(!slot)return;
+  e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",slot.dataset.dragProduct);
+  slot.classList.add("dragging");
+});
+document.addEventListener("dragover",e=>{
+  const slot=e.target.closest("[data-drag-product]");if(!slot)return;
+  const dragging=document.querySelector(".product-slot.dragging");
+  if(dragging&&dragging.dataset.shelfId===slot.dataset.shelfId){e.preventDefault();slot.classList.add("drop-target");}
+});
+document.addEventListener("dragleave",e=>{const slot=e.target.closest("[data-drag-product]");if(slot)slot.classList.remove("drop-target")});
+document.addEventListener("drop",async e=>{
+  const slot=e.target.closest("[data-drag-product]");if(!slot)return;
+  e.preventDefault();const id=e.dataTransfer.getData("text/plain");document.querySelectorAll(".product-slot").forEach(x=>x.classList.remove("dragging","drop-target"));
+  await saveShelfOrder(id,slot.dataset.dragProduct);
+});
+document.addEventListener("dragend",()=>document.querySelectorAll(".product-slot").forEach(x=>x.classList.remove("dragging","drop-target")));
+
 document.addEventListener("click",e=>{const b=e.target.closest("[data-restock-product]");if(b){e.stopPropagation();replenishProduct(b.dataset.restockProduct)}});
-document.addEventListener("click",e=>{const n=e.target.closest("[data-view]");if(n)showView(n.dataset.view);const o=e.target.closest("[data-open-aisle]");if(o)openAisle(o.dataset.openAisle);const sh=e.target.closest("[data-add-shelf-product]");if(sh)productForm(sh.dataset.addShelfProduct);const pr=e.target.closest("[data-product]");if(pr)productDetail(pr.dataset.product)});
+document.addEventListener("click",e=>{const n=e.target.closest("[data-view]");if(n)showView(n.dataset.view);const o=e.target.closest("[data-open-aisle]");if(o)openAisle(o.dataset.openAisle);const sh=e.target.closest("[data-add-shelf-product]");if(sh)productForm(sh.dataset.addShelfProduct);const pr=e.target.closest("[data-product]");if(pr&&!suppressProductClick)productDetail(pr.dataset.product)});
 $("#addAisleBtn").onclick=addAisle;$("#addShelfBtn").onclick=addShelf;$("#addProductBtn").onclick=()=>productForm();$("#countModeBtn").onclick=startCountMode;$("#backHomeBtn").onclick=()=>showView("dashboard");$("#editAisleBtn").onclick=async()=>{const a=(await all("aisles")).find(x=>x.id===currentAisleId);modal("Reyonu düzenle",`<form id="renameForm"><div class="field"><label>Reyon adı</label><input name="name" required value="${esc(a.name)}"></div><button class="primary full">Kaydet</button></form>`);$("#renameForm").onsubmit=async e=>{e.preventDefault();a.name=e.target.name.value.trim();await put("aisles",a);closeModal();renderAisle();renderDashboard()}};$("#closeModal").onclick=closeModal;$("#modalBackdrop").onclick=e=>{if(e.target.id==="modalBackdrop")closeModal()};$("#productSearch").oninput=renderProducts;$("#exportBtn").onclick=exportBackup;$("#resetDataBtn").onclick=async()=>{if(!confirm("Bütün reyon, raf ve ürün kayıtları bu telefondan silinsin mi? Bu işlem geri alınamaz."))return;for(const n of ["aisles","shelves","products"]){await new Promise((resolve,reject)=>{const t=db.transaction(n,"readwrite");t.objectStore(n).clear();t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}showView("dashboard");toast("Deneme kayıtları sıfırlandı")};$("#importFile").onchange=e=>{if(e.target.files[0]&&confirm("Mevcut kayıtlar yedekteki kayıtlarla değiştirilecek. Devam edilsin mi?"))importBackup(e.target.files[0]);e.target.value=""};
 (async()=>{try{db=await openDB();await renderDashboard();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
       .then(reg => reg.update().catch(()=>{}))
