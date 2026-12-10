@@ -23,3 +23,9 @@ NOTLAR:
 - Barkod alanı şu an elle doldurulur; kamera ile barkod okuma sonraki geliştirme adımıdır.
 - Ürünler ve fotoğraflar bu cihazın tarayıcı verilerinde saklanır. Tarayıcı verilerini temizlemek kayıtları silebilir; düzenli yedek alın.
 - Bu sürüm ilk çalışan temel prototiptir. Gerçek kullanım öncesinde telefonda test edip eksikleri birlikte düzelteceğiz.
+
+SÜRÜM 0.2 EKİ:
+- Ürün penceresindeki "Başka rafa ekle" ile aynı ürün farklı raflara eklenebilir.
+- Her raf yerleşiminin kapasitesi ve stoğu bağımsızdır.
+- Ürün adı, kodu, barkodu veya fotoğrafı düzenlendiğinde aynı ürüne bağlı diğer raf kayıtlarının ortak bilgileri de güncellenir.
+- Stok ve kapasite yalnızca seçilen raf yerleşimi için değişir.
