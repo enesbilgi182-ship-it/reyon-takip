@@ -47,3 +47,207 @@ document.addEventListener("click",e=>{const move=e.target.closest("[data-move-pr
 document.addEventListener("click",e=>{const nav=e.target.closest("[data-view]");if(nav)showView(nav.dataset.view);const go=e.target.closest("[data-go]");if(go)showView(go.dataset.go);const op=e.target.closest("[data-open-aisle]");if(op)openAisle(op.dataset.openAisle);const pr=e.target.closest("[data-product]");if(pr)productDetail(pr.dataset.product);const sh=e.target.closest("[data-add-to-shelf]");if(sh)productForm(sh.dataset.addToShelf)});
 $("#addAisleBtn").onclick=addAisle;$("#addShelfBtn").onclick=addShelf;$("#addProductBtn").onclick=()=>productForm();$("#editAisleBtn").onclick=async()=>{const a=(await all("aisles")).find(x=>x.id===currentAisleId);modal("Reyon adını düzenle",`<form id="renameForm"><div class="field"><label>Reyon adı</label><input name="name" required value="${esc(a.name)}"></div><button class="primary full">Kaydet</button></form>`);$("#renameForm").onsubmit=async e=>{e.preventDefault();a.name=e.target.name.value.trim();await put("aisles",a);closeModal();renderAisle();renderDashboard()}};$("#closeModal").onclick=closeModal;$("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});$("#productSearch").addEventListener("input",renderProducts);$("#exportBtn").onclick=exportBackup;$("#importFile").onchange=e=>{if(e.target.files[0]&&confirm("Mevcut kayıtlar yedekteki kayıtlarla değiştirilecek. Devam edilsin mi?"))importBackup(e.target.files[0]);e.target.value=""};
 (async()=>{try{db=await openDB();await renderDashboard();if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});}catch(e){alert("Bu tarayıcı yerel veri kaydını desteklemiyor. Chrome ile açmayı dene.")}})();
+
+// BARKODLA SAYIM MODU
+let countScanStream = null;
+let countScanTimer = null;
+let countDetector = null;
+
+function stopCountScanner() {
+  if (countScanTimer) clearTimeout(countScanTimer);
+  countScanTimer = null;
+
+  if (countScanStream) {
+    countScanStream.getTracks().forEach(t => t.stop());
+    countScanStream = null;
+  }
+
+  countDetector = null;
+
+  const video = $("#countBarcodeVideo");
+  if (video) video.srcObject = null;
+}
+
+const oldCloseModal = closeModal;
+closeModal = function () {
+  stopCountScanner();
+  oldCloseModal();
+};
+
+async function startCountMode() {
+  modal("Barkodla sayım", `
+    <div class="field">
+      <label>Barkod numarası</label>
+      <input id="countBarcodeInput" inputmode="numeric"
+        placeholder="Barkodu okut veya elle gir">
+    </div>
+
+    <button type="button" class="secondary full"
+      id="countCameraBtn">▣ Kamerayla barkod okut</button>
+
+    <div id="countScannerArea" class="scanner-area" hidden>
+      <video id="countBarcodeVideo" playsinline muted></video>
+      <button type="button" class="ghost small"
+        id="stopCountCameraBtn">Taramayı durdur</button>
+    </div>
+
+    <button type="button" class="primary full"
+      id="findCountProductBtn">Ürünü bul</button>
+
+    <div id="countResult"></div>
+  `);
+
+  $("#countCameraBtn").onclick = startCountCamera;
+  $("#stopCountCameraBtn").onclick = () => {
+    stopCountScanner();
+    $("#countScannerArea").hidden = true;
+  };
+
+  $("#findCountProductBtn").onclick = findCountProduct;
+
+  $("#countBarcodeInput").onkeydown = e => {
+    if (e.key === "Enter") findCountProduct();
+  };
+}
+
+async function startCountCamera() {
+  if (!navigator.mediaDevices?.getUserMedia ||
+      !("BarcodeDetector" in window)) {
+    toast("Kamera desteklenmiyor. Barkodu elle girebilirsin.");
+    return;
+  }
+
+  try {
+    const formats = await BarcodeDetector.getSupportedFormats();
+    const allowed = [
+      "ean_13", "ean_8", "upc_a",
+      "upc_e", "code_128", "code_39", "itf"
+    ].filter(x => formats.includes(x));
+
+    countDetector = new BarcodeDetector({ formats: allowed });
+
+    $("#countScannerArea").hidden = false;
+
+    const video = $("#countBarcodeVideo");
+    countScanStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false
+    });
+
+    video.srcObject = countScanStream;
+    await video.play();
+
+    const scan = async () => {
+      if (!countScanStream) return;
+
+      try {
+        const result = await countDetector.detect(video);
+
+        if (result.length) {
+          $("#countBarcodeInput").value = result[0].rawValue;
+          stopCountScanner();
+          $("#countScannerArea").hidden = true;
+          findCountProduct();
+          return;
+        }
+      } catch (e) {}
+
+      countScanTimer = setTimeout(scan, 250);
+    };
+
+    scan();
+  } catch (e) {
+    stopCountScanner();
+    toast("Kamera açılamadı. Barkodu elle girebilirsin.");
+  }
+}
+
+async function findCountProduct() {
+  const barcode = $("#countBarcodeInput").value.trim();
+
+  if (!barcode) {
+    toast("Önce barkod gir.");
+    return;
+  }
+
+  const products = await all("products");
+  const matches = products.filter(p => p.barcode === barcode);
+
+  if (!matches.length) {
+    $("#countResult").innerHTML =
+      `<p class="muted">Bu barkoda ait ürün bulunamadı.</p>`;
+    return;
+  }
+
+  const shelves = await all("shelves");
+  const aisles = await all("aisles");
+
+  $("#countResult").innerHTML = `
+    <div class="field">
+      <label>Sayım yapılacak rafı seç</label>
+      <select id="countShelfSelect">
+        ${matches.map((p, i) => {
+          const sh = shelves.find(s => s.id === p.shelfId);
+          const ai = sh && aisles.find(a => a.id === sh.aisleId);
+
+          return `<option value="${i}">
+            ${esc(p.name)} — ${esc(ai?.name || "")} / ${esc(sh?.name || "")}
+          </option>`;
+        }).join("")}
+      </select>
+    </div>
+
+    <div id="countQuantityArea"></div>
+
+    <button type="button" class="primary full"
+      id="confirmCountBtn">Rafı ve sayımı onayla</button>
+  `;
+
+  $("#confirmCountBtn").onclick = () => {
+    const selected = Number($("#countShelfSelect").value);
+    const product = matches[selected];
+
+    $("#countQuantityArea").innerHTML = `
+      <p class="muted">
+        ${esc(product.name)} • Mevcut stok: ${product.stock}
+      </p>
+      <div class="field">
+        <label>Sayımda bulunan miktar</label>
+        <input id="countQuantity" type="number"
+          min="0" step="1" required>
+      </div>
+      <button type="button" class="primary full"
+        id="saveCountBtn">Stoku kaydet</button>
+    `;
+
+    $("#saveCountBtn").onclick = async () => {
+      const input = $("#countQuantity");
+      const value = Number(input.value);
+
+      if (input.value === "" ||
+          !Number.isInteger(value) || value < 0) {
+        toast("Geçerli bir miktar gir.");
+        return;
+      }
+
+      product.stock = value;
+      await put("products", product);
+
+      closeModal();
+      renderDashboard();
+      renderRestock();
+
+      if ($("#aisleView").classList.contains("active")) {
+        renderAisle();
+      }
+
+      toast("Sayım kaydedildi.");
+    };
+  };
+}
+
+const countModeButton = $("#countModeBtn");
+
+if (countModeButton) {
+  countModeButton.addEventListener("click", startCountMode);
+}
