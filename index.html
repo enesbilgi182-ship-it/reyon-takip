@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17251f">
+<meta name="description" content="Çevrimdışı reyon stok ve ikmal takibi">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Reyon Takip</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div><div class="eyebrow">MARKET YARDIMCISI</div><h1>Reyon Takip</h1></div>
+  <span class="offline-pill">● Çevrimdışı</span>
+</header>
+<main>
+  <section id="dashboard" class="view active">
+    <div class="summary-grid">
+      <article class="summary"><span>Ürün</span><strong id="totalProducts">0</strong></article>
+      <article class="summary"><span>Eksik ürün</span><strong id="lowProducts">0</strong></article>
+      <article class="summary"><span>Toplam ikmal</span><strong id="totalNeed">0</strong></article>
+    </div>
+    <div class="section-head"><div><p class="eyebrow">ÇALIŞMA ALANI</p><h2>Reyonların</h2></div><button class="primary" id="addAisleBtn">+ Reyon ekle</button></div>
+    <div id="aisleList" class="aisle-list"></div>
+    <div class="hint">Başlamak için bir reyon oluştur. Reyonun içine istediğin kadar raf ekleyebilirsin.</div>
+  </section>
+
+  <section id="aisleView" class="view">
+    <div class="back-row"><button class="back" data-go="dashboard">← Reyonlar</button><button class="primary small" id="addShelfBtn">+ Raf ekle</button></div>
+    <div class="section-head"><div><p class="eyebrow">REYON DÜZENİ</p><h2 id="aisleTitle">Reyon</h2></div><button class="ghost small" id="editAisleBtn">Düzenle</button></div>
+    <div id="shelfList" class="shelf-list"></div>
+  </section>
+
+  <section id="restockView" class="view">
+    <div class="section-head"><div><p class="eyebrow">DEPOYA GÖTÜRÜLECEK LİSTE</p><h2>İkmal listesi</h2></div><span class="count-badge" id="restockCount">0 ürün</span></div>
+    <p class="muted">Reyon kapasitesine ulaşmak için gereken miktarlar. Depo stoğu tutulmaz.</p>
+    <div id="restockList"></div>
+  </section>
+
+  <section id="productsView" class="view">
+    <div class="section-head"><div><p class="eyebrow">KAYITLAR</p><h2>Tüm ürünler</h2></div><button class="primary" id="addProductBtn">+ Ürün ekle</button></div>
+    <input id="productSearch" class="search" placeholder="Ürün adı, kod veya barkod ara">
+    <div id="allProducts"></div>
+  </section>
+
+  <section id="settingsView" class="view">
+    <p class="eyebrow">VERİLERİN TELEFONUNDA SAKLANIR</p><h2>Yedekleme</h2>
+    <p class="muted">Ürünler, reyonlar, stoklar ve fotoğraflar bu cihazda tutulur. Telefon değiştirirken veya uygulama verilerini silmeden önce yedek al.</p>
+    <button class="primary full" id="exportBtn">Yedeği dışa aktar</button>
+    <label class="secondary full file-label">Yedekten geri yükle<input type="file" id="importFile" accept="application/json"></label>
+    <div class="warning">Önemli: Tarayıcı verilerini temizlemek uygulamadaki kayıtları silebilir. Düzenli yedek al.</div>
+    <p class="muted tiny">Sürüm 0.1 • İlk deneme sürümü</p>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-view="dashboard"><b>▦</b><span>Reyon</span></button>
+  <button class="nav-btn" data-view="restockView"><b>⇧</b><span>İkmal</span></button>
+  <button class="nav-btn" data-view="productsView"><b>□</b><span>Ürünler</span></button>
+  <button class="nav-btn" data-view="settingsView"><b>⚙</b><span>Ayarlar</span></button>
+</nav>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h2 id="modalTitle">İşlem</h2><button class="icon-btn" id="closeModal" aria-label="Kapat">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

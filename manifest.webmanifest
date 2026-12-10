@@ -1,0 +1,11 @@
+{
+  "name": "Reyon Takip",
+  "short_name": "Reyon Takip",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f2",
+  "theme_color": "#17251f",
+  "lang": "tr",
+  "description": "Çevrimdışı reyon stok ve ikmal takibi",
+  "icons": []
+}
