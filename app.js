@@ -41,7 +41,6 @@ async function productGroupDetail(id){
     <div class="detail-grid">
       <div class="detail-cell"><span>Ürün kodu</span><strong>${esc(p.code||"—")}</strong></div>
       <div class="detail-cell"><span>Ürün barkodu</span><strong>${esc(p.barcode||"—")}</strong></div>
-      <div class="detail-cell"><span>Bulunduğu raflar</span><strong>${items.length} konum</strong></div>
       ${locations}
     </div>
   `);
