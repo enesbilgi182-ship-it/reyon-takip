@@ -65,3 +65,45 @@ main {
   touch-action:manipulation;
 }
 .position-btn:active{transform:scale(.96);background:#dcebe3}
+
+/* Compact, balanced shelf-order buttons */
+.product-slot{
+  flex: 0 0 145px;
+  width: 145px;
+  min-width: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.position-controls{
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 0 4px;
+}
+.position-controls .position-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  min-width: 38px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #dce8e1;
+  border-radius: 9px;
+  background: #edf4ef;
+  color: #174b3e;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+.position-controls .position-btn:active{
+  background: #dcebe3;
+  transform: scale(.96);
+}

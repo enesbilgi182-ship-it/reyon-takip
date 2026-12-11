@@ -97,6 +97,37 @@ async function findCountProduct(){const code=$("#countBarcodeInput").value.trim(
 async function exportBackup(){const d={version:1,aisles:await all("aisles"),shelves:await all("shelves"),products:await all("products")};const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="reyon-takip-yedek.json";a.click();URL.revokeObjectURL(u);toast("Yedek hazır")}
 async function importBackup(f){try{const d=JSON.parse(await f.text());if(!["aisles","shelves","products"].every(k=>Array.isArray(d[k])))throw 0;for(const k of ["aisles","shelves","products"]){const t=db.transaction(k,"readwrite");t.objectStore(k).clear();d[k].forEach(x=>t.objectStore(k).put(x))}toast("Yedek yüklendi");setTimeout(()=>location.reload(),700)}catch{toast("Yedek okunamadı")}}
 
+async function moveShelfProduct(productId, direction){
+  if(direction !== -1 && direction !== 1) return;
+  const products = await all("products");
+  const current = products.find(p => p.id === productId);
+  if(!current) return;
+
+  const shelfProducts = products
+    .filter(p => p.shelfId === current.shelfId)
+    .sort((a,b) => (a.position ?? 0) - (b.position ?? 0));
+
+  const index = shelfProducts.findIndex(p => p.id === productId);
+  const targetIndex = index + direction;
+
+  if(index < 0 || targetIndex < 0 || targetIndex >= shelfProducts.length){
+    toast(direction < 0 ? "Ürün zaten ilk sırada." : "Ürün zaten son sırada.");
+    return;
+  }
+
+  const temp = shelfProducts[index];
+  shelfProducts[index] = shelfProducts[targetIndex];
+  shelfProducts[targetIndex] = temp;
+
+  for(let i = 0; i < shelfProducts.length; i++){
+    shelfProducts[i].position = i;
+    await put("products", shelfProducts[i]);
+  }
+
+  await renderAisle();
+  toast("Ürün sırası güncellendi.");
+}
+
 document.addEventListener("click",e=>{
   const move=e.target.closest("[data-move-product]");
   if(move){
