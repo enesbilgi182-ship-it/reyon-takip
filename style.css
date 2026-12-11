@@ -166,3 +166,29 @@ main {
   background: #dcebe3 !important;
   transform: scale(.94) !important;
 }
+
+
+/* Use one identical arrow glyph for both directions; rotate the left one. */
+.products-on-shelf .product-slot .position-controls .position-btn {
+  position: relative !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.products-on-shelf .product-slot .position-controls .position-btn::before {
+  content: "➜";
+  display: block;
+  font-family: Arial, sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  text-align: center;
+  transform-origin: center;
+}
+.products-on-shelf .product-slot .position-controls .position-btn[data-direction="-1"]::before {
+  transform: rotate(180deg);
+}

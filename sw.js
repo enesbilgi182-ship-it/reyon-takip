@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v7-ok-gorunum";
+const CACHE = "reyon-takip-v8-esit-oklar";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
