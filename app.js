@@ -41,6 +41,7 @@ async function productGroupDetail(id){
     <div class="detail-grid">
       <div class="detail-cell"><span>Ürün kodu</span><strong>${esc(p.code||"—")}</strong></div>
       <div class="detail-cell"><span>Ürün barkodu</span><strong>${esc(p.barcode||"—")}</strong></div>
+      
       ${locations}
     </div>
   `);
@@ -197,7 +198,7 @@ document.addEventListener("keydown",e=>{
   if(grouped){e.preventDefault();productGroupDetail(grouped.dataset.productGroup);}
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-restock-product]");if(b){e.stopPropagation();replenishProduct(b.dataset.restockProduct)}});
-document.addEventListener("click",e=>{const n=e.target.closest("[data-view]");if(n)showView(n.dataset.view);const o=e.target.closest("[data-open-aisle]");if(o)openAisle(o.dataset.openAisle);const sh=e.target.closest("[data-add-shelf-product]");if(sh)productForm(sh.dataset.addShelfProduct);const pr=e.target.closest("[data-product]");if(pr&&!suppressProductClick)productDetail(pr.dataset.product)});
+document.addEventListener("click",e=>{const n=e.target.closest("[data-view]");if(n)showView(n.dataset.view);const o=e.target.closest("[data-open-aisle]");if(o)openAisle(o.dataset.openAisle);const sh=e.target.closest("[data-add-shelf-product]");if(sh)productForm(sh.dataset.addShelfProduct);const pr=e.target.closest(".product-tile[data-product]");if(pr){e.preventDefault();e.stopPropagation();productDetail(pr.dataset.product)}});
 $("#addAisleBtn").onclick=addAisle;$("#addShelfBtn").onclick=addShelf;$("#addProductBtn").onclick=()=>productForm();$("#countModeBtn").onclick=startCountMode;$("#backHomeBtn").onclick=()=>showView("dashboard");$("#editAisleBtn").onclick=async()=>{const a=(await all("aisles")).find(x=>x.id===currentAisleId);modal("Reyonu düzenle",`<form id="renameForm"><div class="field"><label>Reyon adı</label><input name="name" required value="${esc(a.name)}"></div><button class="primary full">Kaydet</button></form>`);$("#renameForm").onsubmit=async e=>{e.preventDefault();a.name=e.target.name.value.trim();await put("aisles",a);closeModal();renderAisle();renderDashboard()}};$("#closeModal").onclick=closeModal;$("#modalBackdrop").onclick=e=>{if(e.target.id==="modalBackdrop")closeModal()};$("#productSearch").oninput=renderProducts;$("#exportBtn").onclick=exportBackup;$("#resetDataBtn").onclick=async()=>{if(!confirm("Bütün reyon, raf ve ürün kayıtları bu telefondan silinsin mi? Bu işlem geri alınamaz."))return;for(const n of ["aisles","shelves","products"]){await new Promise((resolve,reject)=>{const t=db.transaction(n,"readwrite");t.objectStore(n).clear();t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}showView("dashboard");toast("Deneme kayıtları sıfırlandı")};$("#importFile").onchange=e=>{if(e.target.files[0]&&confirm("Mevcut kayıtlar yedekteki kayıtlarla değiştirilecek. Devam edilsin mi?"))importBackup(e.target.files[0]);e.target.value=""};
 (async()=>{try{db=await openDB();await renderDashboard();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
       .then(reg => reg.update().catch(()=>{}))
