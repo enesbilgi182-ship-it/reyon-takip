@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v4-raf-siralama";
+const CACHE = "reyon-takip-v4-layout-fix";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
