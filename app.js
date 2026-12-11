@@ -20,6 +20,32 @@ function addAisle(){modal("Reyon ekle",`<form id="aisleForm"><div class="field">
 async function addShelf(){const ss=await all("shelves");modal("Raf ekle",`<form id="shelfForm"><div class="field"><label>Raf adı / numarası</label><input name="name" required placeholder="Raf 1"></div><button class="primary full">Rafı ekle</button></form>`);$("#shelfForm").onsubmit=async e=>{e.preventDefault();await put("shelves",{id:uid(),aisleId:currentAisleId,name:e.target.name.value.trim(),order:ss.filter(x=>x.aisleId===currentAisleId).length});closeModal();renderAisle();toast("Raf eklendi")}}
 async function productForm(shelfId=null,p=null){const [a,s]=await Promise.all([all("aisles"),all("shelves")]);modal(p?"Ürünü düzenle":"Ürün ekle",`<form id="productForm"><div class="field"><label>Ürün adı</label><input name="name" required value="${esc(p?.name||"")}"></div><div class="form-grid"><div class="field"><label>Ürün kodu</label><input name="code" value="${esc(p?.code||"")}"></div><div class="field"><label>Barkod</label><input name="barcode" value="${esc(p?.barcode||"")}" inputmode="numeric"><button type="button" class="secondary full" id="scanBarcodeBtn">▣ Barkod tara</button></div></div><div id="scannerArea" class="scanner-area" hidden><video id="barcodeVideo" playsinline muted></video><button type="button" class="ghost full" id="stopScanBtn">Taramayı durdur</button></div><div class="field"><label>Raf</label><select name="shelfId" required>${s.map(x=>`<option value="${x.id}" ${x.id===(shelfId||p?.shelfId)?"selected":""}>${esc(a.find(z=>z.id===x.aisleId)?.name||"Reyon")} • ${esc(x.name)}</option>`).join("")}</select></div><div class="form-grid"><div class="field"><label>Raf kapasitesi</label><input name="capacity" type="number" min="0" required value="${p?.capacity??0}"></div><div class="field"><label>Mevcut stok</label><input name="stock" type="number" min="0" required value="${p?.stock??0}"></div></div><div class="field"><label>Ürün fotoğrafı</label><input name="photo" type="file" accept="image/*"></div><button class="primary full">Kaydet</button></form>`);$("#scanBarcodeBtn").onclick=startProductScanner;$("#stopScanBtn").onclick=()=>{stopScanner();$("#scannerArea").hidden=true};$("#productForm").onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.photo.files[0];let photo=p?.photo||"";if(file)photo=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file)});const items=await all("products");const obj={id:p?.id||uid(),name:f.name.value.trim(),code:f.code.value.trim(),barcode:f.barcode.value.trim(),shelfId:f.shelfId.value,capacity:Number(f.capacity.value),stock:Number(f.stock.value),photo,position:p?.position??items.filter(x=>x.shelfId===f.shelfId.value).length};if(obj.capacity<0||obj.stock<0){toast("Negatif değer girilemez");return}await put("products",obj);closeModal();renderAisle();renderDashboard();renderProducts();toast("Ürün kaydedildi")}}
 async function startProductScanner(){if(!navigator.mediaDevices?.getUserMedia||!("BarcodeDetector"in window)){toast("Kamera taraması desteklenmiyor; barkodu elle yaz.");return}try{const fm=await BarcodeDetector.getSupportedFormats();scanDetector=new BarcodeDetector({formats:fm.filter(x=>["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"].includes(x))});$("#scannerArea").hidden=false;const v=$("#barcodeVideo");scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});v.srcObject=scanStream;await v.play();const run=async()=>{if(!scanStream)return;try{const r=await scanDetector.detect(v);if(r.length){$("#productForm").elements.barcode.value=r[0].rawValue;stopScanner();$("#scannerArea").hidden=true;toast("Barkod okundu");return}}catch{}scanTimer=setTimeout(run,250)};run()}catch{stopScanner();toast("Kamera izni verilemedi")}}
+async function productGroupDetail(id){
+  const allProducts=await all("products");
+  const selected=allProducts.find(x=>x.id===id);
+  if(!selected)return;
+  const key=restockGroupKey(selected);
+  const items=allProducts.filter(x=>restockGroupKey(x)===key);
+  const [shelves,aisles]=await Promise.all([all("shelves"),all("aisles")]);
+  const p=items[0];
+  const locations=items.map(x=>{
+    const sh=shelves.find(z=>z.id===x.shelfId);
+    const ai=sh&&aisles.find(z=>z.id===sh.aisleId);
+    return `<section class="detail-cell" style="grid-column:1/-1;text-align:left">
+      <span>${esc(ai?.name||"Reyon")} / ${esc(sh?.name||"Raf")}</span>
+      <strong>Stok ${Number(x.stock)} / Kapasite ${Number(x.capacity)}</strong>
+    </section>`;
+  }).join("");
+  modal(p.name,`
+    ${p.photo?`<img class="detail-photo" src="${p.photo}" alt="${esc(p.name)}">`: ""}
+    <div class="detail-grid">
+      <div class="detail-cell"><span>Ürün kodu</span><strong>${esc(p.code||"—")}</strong></div>
+      <div class="detail-cell"><span>Ürün barkodu</span><strong>${esc(p.barcode||"—")}</strong></div>
+      <div class="detail-cell"><span>Bulunduğu raflar</span><strong>${items.length} konum</strong></div>
+      ${locations}
+    </div>
+  `);
+}
 async function productDetail(id){const p=(await all("products")).find(x=>x.id===id);if(!p)return;const s=(await all("shelves")).find(x=>x.id===p.shelfId),a=s&&(await all("aisles")).find(x=>x.id===s.aisleId),need=Math.max(0,p.capacity-p.stock);modal(p.name,`${p.photo?`<img class="detail-photo" src="${p.photo}">`:""}<div class="detail-grid"><div class="detail-cell"><span>Ürün kodu</span><strong>${esc(p.code||"—")}</strong></div><div class="detail-cell"><span>Barkod</span><strong>${esc(p.barcode||"—")}</strong></div><div class="detail-cell"><span>Kapasite</span><strong>${p.capacity}</strong></div><div class="detail-cell"><span>Mevcut stok</span><strong>${p.stock}</strong></div><div class="detail-cell"><span>İkmal ihtiyacı</span><strong>${need}</strong></div><div class="detail-cell"><span>Konum</span><strong>${esc(a?.name||"")} / ${esc(s?.name||"")}</strong></div></div><div class="actions"><button class="secondary" id="countBtn">Sayım yap</button><button class="secondary" id="adjustBtn">+ / − Stok</button><button class="ghost" id="editProductBtn">Ürünü düzenle</button><button class="ghost" id="deleteProductBtn">Bu raftan sil</button></div>`);$("#countBtn").onclick=()=>stockForm(p,"count");$("#adjustBtn").onclick=()=>stockForm(p,"adjust");$("#editProductBtn").onclick=()=>productForm(null,p);$("#deleteProductBtn").onclick=async()=>{if(confirm("Bu raftaki ürün silinsin mi?")){await del("products",p.id);closeModal();renderAisle();renderDashboard();renderProducts()}}}
 function stockForm(p,mode){modal(mode==="count"?"Sayım miktarı":"Stok düzelt",`<p class="muted">Mevcut stok: ${p.stock} • Kapasite: ${p.capacity}</p><form id="stockForm"><div class="field"><label>${mode==="count"?"Sayımda bulunan miktar":"Değişim (+ / −)"}</label><input name="value" type="number" ${mode==="count"?'min="0"':''} step="1" required></div><button class="primary full">Stoku kaydet</button></form>`);$("#stockForm").onsubmit=async e=>{e.preventDefault();const v=Number(e.target.value.value),n=mode==="count"?v:p.stock+v;if(!Number.isInteger(n)||n<0){toast("Geçerli stok miktarı gir.");return}p.stock=n;await put("products",p);closeModal();renderAisle();renderDashboard();toast("Stok güncellendi")}}
 function restockGroupKey(p){
@@ -88,7 +114,33 @@ async function replenishProduct(id){
     toast(`${qty} adet rafa eklendi.`);
   };
 }
-async function renderProducts(){const [p,s,a]=await Promise.all([all("products"),all("shelves"),all("aisles")]);const q=$("#productSearch").value.toLocaleLowerCase("tr");const list=p.filter(x=>[x.name,x.code,x.barcode].join(" ").toLocaleLowerCase("tr").includes(q));$("#allProducts").innerHTML=list.length?list.map(x=>{const sh=s.find(z=>z.id===x.shelfId),ai=sh&&a.find(z=>z.id===sh.aisleId);return `<article class="product-row" data-product="${x.id}">${imgTag(x)}<div><strong>${esc(x.name)}</strong><small>${esc(x.code||"Kod yok")} • ${esc(ai?.name||"")} / ${esc(sh?.name||"")}</small><small>Stok ${x.stock}/${x.capacity}</small></div><div class="row-spacer"></div><b class="need-number">${Math.max(0,x.capacity-x.stock)}</b></article>`}).join(""):`<div class="empty">Ürün bulunamadı.</div>`}
+async function renderProducts(){
+  const [products,shelves,aisles]=await Promise.all([all("products"),all("shelves"),all("aisles")]);
+  const q=$("#productSearch").value.toLocaleLowerCase("tr");
+  const matched=products.filter(x=>[x.name,x.code,x.barcode].join(" ").toLocaleLowerCase("tr").includes(q));
+  const groups=new Map();
+  for(const p of matched){
+    const key=restockGroupKey(p);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(p);
+  }
+  const list=[...groups.values()];
+  $("#allProducts").innerHTML=list.length?list.map(items=>{
+    const p=items[0];
+    const locations=items.map(x=>{
+      const sh=shelves.find(z=>z.id===x.shelfId);
+      const ai=sh&&aisles.find(z=>z.id===sh.aisleId);
+      return `${esc(ai?.name||"")} / ${esc(sh?.name||"Raf")}`;
+    });
+    const locationText=locations.length===1?locations[0]:`${locations.length} raf konumu`;
+    const stockText=items.length===1?`Stok ${items[0].stock}/${items[0].capacity}`:`${items.length} raf kaydı • Toplam stok ${items.reduce((n,x)=>n+Number(x.stock||0),0)}`;
+    return `<article class="product-row" data-product-group="${esc(p.id)}" role="button" tabindex="0">
+      ${imgTag(p)}
+      <div><strong>${esc(p.name)}</strong><small>${esc(p.code||"Kod yok")} • ${locationText}</small><small>${stockText}</small></div>
+      <div class="row-spacer"></div>
+    </article>`;
+  }).join(""):`<div class="empty">Ürün bulunamadı.</div>`;
+}
 let countStream=null,countTimer=null,countDetector=null;
 function stopCountScanner(){if(countTimer)clearTimeout(countTimer);countTimer=null;if(countStream){countStream.getTracks().forEach(t=>t.stop());countStream=null}countDetector=null;const v=$("#countBarcodeVideo");if(v)v.srcObject=null}
 async function startCountMode(){modal("Barkodla sayım",`<div class="field"><label>Barkod</label><input id="countBarcodeInput" inputmode="numeric" placeholder="Barkodu okut veya yaz"></div><button class="secondary full" id="countCameraBtn">▣ Kamerayla barkod okut</button><div id="countScannerArea" class="scanner-area" hidden><video id="countBarcodeVideo" playsinline muted></video><button class="ghost full" id="stopCountCameraBtn">Taramayı durdur</button></div><button class="primary full" id="findCountBtn">Ürünü bul</button><div id="countResult"></div>`);$("#countCameraBtn").onclick=startCountScanner;$("#stopCountCameraBtn").onclick=()=>{stopCountScanner();$("#countScannerArea").hidden=true};$("#findCountBtn").onclick=findCountProduct;$("#countBarcodeInput").onkeydown=e=>{if(e.key==="Enter")findCountProduct()}}
@@ -135,6 +187,15 @@ document.addEventListener("click",e=>{
     e.stopPropagation();
     moveShelfProduct(move.dataset.moveProduct, Number(move.dataset.direction));
   }
+});
+document.addEventListener("click",e=>{
+  const grouped=e.target.closest("[data-product-group]");
+  if(grouped){e.stopPropagation();productGroupDetail(grouped.dataset.productGroup);}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const grouped=e.target.closest("[data-product-group]");
+  if(grouped){e.preventDefault();productGroupDetail(grouped.dataset.productGroup);}
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-restock-product]");if(b){e.stopPropagation();replenishProduct(b.dataset.restockProduct)}});
 document.addEventListener("click",e=>{const n=e.target.closest("[data-view]");if(n)showView(n.dataset.view);const o=e.target.closest("[data-open-aisle]");if(o)openAisle(o.dataset.openAisle);const sh=e.target.closest("[data-add-shelf-product]");if(sh)productForm(sh.dataset.addShelfProduct);const pr=e.target.closest("[data-product]");if(pr&&!suppressProductClick)productDetail(pr.dataset.product)});
