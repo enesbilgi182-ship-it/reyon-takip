@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#173f35"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Reyon Takip</title><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css">
 </head>
@@ -19,14 +19,29 @@
 <div class="section-head"><div><p class="eyebrow">REYON DÜZENİ</p><h2 id="aisleTitle">Reyon</h2></div><div class="inline"><button class="secondary" id="editAisleBtn">Düzenle</button><button class="primary" id="addShelfBtn">+ Raf ekle</button></div></div>
 <div id="shelfList" class="stack"></div><button class="ghost full" id="backHomeBtn">← Reyonlara dön</button>
 </section>
-<section id="restockView" class="view"><div class="section-head"><div><p class="eyebrow">ALIŞVERİŞ / DEPO DEĞİL</p><h2>İkmal listesi</h2></div><span id="restockCount" class="pill">0 ürün</span></div><p class="muted">Aynı ürünün farklı raflardaki ihtiyaçları birlikte gösterilir. “Rafa çıkar” ile eklediğin adet seçilen rafın stoğuna eklenir.</p><div id="restockList" class="stack"></div></section>
+<section id="restockView" class="view"><div class="section-head"><div><p class="eyebrow">ALIŞVERİŞ / DEPO DEĞİL</p><h2>İkmal listesi</h2></div><span id="restockCount" class="pill">0 ürün</span></div><p class="muted">İhtiyaç = raf kapasitesi − mevcut stok. Her raf ayrı hesaplanır.</p><div id="restockList" class="stack"></div></section>
 <section id="productsView" class="view">
 <div class="section-head"><div><p class="eyebrow">KAYITLAR</p><h2>Tüm ürünler</h2></div><button class="primary" id="addProductBtn">+ Ürün ekle</button></div>
 <button class="secondary full" id="countModeBtn">▣ Barkodla sayım başlat</button>
 <input id="productSearch" class="search" placeholder="Ürün adı, kod veya barkod ara">
 <div id="allProducts" class="stack"></div>
 </section>
-<section id="settingsView" class="view"><div class="section-head"><div><p class="eyebrow">VERİLERİN</p><h2>Yedekleme</h2></div></div><div class="panel"><p>Ürün, reyon ve raf kayıtlarını JSON dosyası olarak dışa aktarabilir veya geri yükleyebilirsin.</p><button class="primary full" id="exportBtn">Yedeği indir</button><label class="secondary full file-label">Yedekten geri yükle<input id="importFile" type="file" accept="application/json"></label><button class="ghost full" id="resetDataBtn">Deneme kayıtlarını sıfırla</button><p class="muted">Veriler bu telefondaki tarayıcıda saklanır. Tarayıcı verilerini temizlersen kayıtlar silinebilir.</p></div></section>
+<section id="settingsView" class="view"><div class="section-head"><div><p class="eyebrow">GÖRÜNÜM</p><h2>Tema rengi</h2></div></div>
+<div class="panel theme-panel">
+  <p>Uygulamanın ana rengini seçebilirsin. Seçimin bu telefonda saklanır.</p>
+  <div id="themeOptions" class="theme-options" aria-label="Tema rengi seçenekleri">
+    <button type="button" class="theme-choice" data-theme="forest" aria-label="Orman yeşili"><span style="--swatch:#1b5944"></span><small>Orman</small></button>
+    <button type="button" class="theme-choice" data-theme="ocean" aria-label="Okyanus mavisi"><span style="--swatch:#17658a"></span><small>Okyanus</small></button>
+    <button type="button" class="theme-choice" data-theme="navy" aria-label="Lacivert"><span style="--swatch:#344675"></span><small>Lacivert</small></button>
+    <button type="button" class="theme-choice" data-theme="purple" aria-label="Mor"><span style="--swatch:#70469a"></span><small>Mor</small></button>
+    <button type="button" class="theme-choice" data-theme="plum" aria-label="Erik"><span style="--swatch:#853f69"></span><small>Erik</small></button>
+    <button type="button" class="theme-choice" data-theme="rose" aria-label="Gül"><span style="--swatch:#b44e68"></span><small>Gül</small></button>
+    <button type="button" class="theme-choice" data-theme="red" aria-label="Kırmızı"><span style="--swatch:#b7473d"></span><small>Kırmızı</small></button>
+    <button type="button" class="theme-choice" data-theme="orange" aria-label="Turuncu"><span style="--swatch:#bd672c"></span><small>Turuncu</small></button>
+    <button type="button" class="theme-choice" data-theme="amber" aria-label="Kehribar"><span style="--swatch:#9b741d"></span><small>Kehribar</small></button>
+    <button type="button" class="theme-choice" data-theme="slate" aria-label="Antrasit"><span style="--swatch:#596675"></span><small>Antrasit</small></button>
+  </div>
+</div><div class="section-head"><div><p class="eyebrow">VERİLERİN</p><h2>Yedekleme</h2></div></div><div class="panel"><p>Ürün, reyon ve raf kayıtlarını JSON dosyası olarak dışa aktarabilir veya geri yükleyebilirsin.</p><button class="primary full" id="exportBtn">Yedeği indir</button><label class="secondary full file-label">Yedekten geri yükle<input id="importFile" type="file" accept="application/json"></label><p class="muted">Veriler bu telefondaki tarayıcıda saklanır. Tarayıcı verilerini temizlersen kayıtlar silinebilir.</p></div></section>
 </main>
 <div id="modalBackdrop" class="backdrop" hidden><div class="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="Kapat">×</button></div><div id="modalBody"></div></div></div>
 <div id="toast" class="toast"></div><script src="./app.js"></script>

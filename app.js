@@ -199,7 +199,45 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-restock-product]");if(b){e.stopPropagation();replenishProduct(b.dataset.restockProduct)}});
 document.addEventListener("click",e=>{const n=e.target.closest("[data-view]");if(n)showView(n.dataset.view);const o=e.target.closest("[data-open-aisle]");if(o)openAisle(o.dataset.openAisle);const sh=e.target.closest("[data-add-shelf-product]");if(sh)productForm(sh.dataset.addShelfProduct);const pr=e.target.closest(".product-tile[data-product]");if(pr){e.preventDefault();e.stopPropagation();productDetail(pr.dataset.product)}});
-$("#addAisleBtn").onclick=addAisle;$("#addShelfBtn").onclick=addShelf;$("#addProductBtn").onclick=()=>productForm();$("#countModeBtn").onclick=startCountMode;$("#backHomeBtn").onclick=()=>showView("dashboard");$("#editAisleBtn").onclick=async()=>{const a=(await all("aisles")).find(x=>x.id===currentAisleId);modal("Reyonu düzenle",`<form id="renameForm"><div class="field"><label>Reyon adı</label><input name="name" required value="${esc(a.name)}"></div><button class="primary full">Kaydet</button></form>`);$("#renameForm").onsubmit=async e=>{e.preventDefault();a.name=e.target.name.value.trim();await put("aisles",a);closeModal();renderAisle();renderDashboard()}};$("#closeModal").onclick=closeModal;$("#modalBackdrop").onclick=e=>{if(e.target.id==="modalBackdrop")closeModal()};$("#productSearch").oninput=renderProducts;$("#exportBtn").onclick=exportBackup;$("#resetDataBtn").onclick=async()=>{if(!confirm("Bütün reyon, raf ve ürün kayıtları bu telefondan silinsin mi? Bu işlem geri alınamaz."))return;for(const n of ["aisles","shelves","products"]){await new Promise((resolve,reject)=>{const t=db.transaction(n,"readwrite");t.objectStore(n).clear();t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}showView("dashboard");toast("Deneme kayıtları sıfırlandı")};$("#importFile").onchange=e=>{if(e.target.files[0]&&confirm("Mevcut kayıtlar yedekteki kayıtlarla değiştirilecek. Devam edilsin mi?"))importBackup(e.target.files[0]);e.target.value=""};
+$("#addAisleBtn").onclick=addAisle;$("#addShelfBtn").onclick=addShelf;$("#addProductBtn").onclick=()=>productForm();$("#countModeBtn").onclick=startCountMode;$("#backHomeBtn").onclick=()=>showView("dashboard");$("#editAisleBtn").onclick=async()=>{const a=(await all("aisles")).find(x=>x.id===currentAisleId);modal("Reyonu düzenle",`<form id="renameForm"><div class="field"><label>Reyon adı</label><input name="name" required value="${esc(a.name)}"></div><button class="primary full">Kaydet</button></form>`);$("#renameForm").onsubmit=async e=>{e.preventDefault();a.name=e.target.name.value.trim();await put("aisles",a);closeModal();renderAisle();renderDashboard()}};$("#closeModal").onclick=closeModal;$("#modalBackdrop").onclick=e=>{if(e.target.id==="modalBackdrop")closeModal()};$("#productSearch").oninput=renderProducts;$("#exportBtn").onclick=exportBackup;$("#importFile").onchange=e=>{if(e.target.files[0]&&confirm("Mevcut kayıtlar yedekteki kayıtlarla değiştirilecek. Devam edilsin mi?"))importBackup(e.target.files[0]);e.target.value=""};
+
+const APP_THEMES={
+  forest:{primary:"#1b5944",soft:"#e5f1eb",ink:"#17523e",top:"#173f35"},
+  ocean:{primary:"#17658a",soft:"#e4f1f7",ink:"#145675",top:"#12445d"},
+  navy:{primary:"#344675",soft:"#e9edf7",ink:"#2e416d",top:"#263454"},
+  purple:{primary:"#70469a",soft:"#f0eafa",ink:"#633b8b",top:"#4e326d"},
+  plum:{primary:"#853f69",soft:"#f5e9f0",ink:"#78365d",top:"#5e2e4a"},
+  rose:{primary:"#b44e68",soft:"#f8e9ee",ink:"#9d4059",top:"#793247"},
+  red:{primary:"#b7473d",soft:"#f8eae8",ink:"#a23c34",top:"#78302b"},
+  orange:{primary:"#bd672c",soft:"#f8eee5",ink:"#a75825",top:"#7f431f"},
+  amber:{primary:"#9b741d",soft:"#f5f0df",ink:"#806018",top:"#625018"},
+  slate:{primary:"#596675",soft:"#edf0f3",ink:"#4c5968",top:"#3e4854"}
+};
+function applyAppTheme(name){
+  const theme=APP_THEMES[name]||APP_THEMES.forest;
+  const root=document.documentElement;
+  root.style.setProperty("--theme-primary",theme.primary);
+  root.style.setProperty("--theme-soft",theme.soft);
+  root.style.setProperty("--theme-ink",theme.ink);
+  root.style.setProperty("--theme-top",theme.top);
+  document.querySelectorAll("[data-theme]").forEach(b=>{
+    b.classList.toggle("selected",b.dataset.theme===name);
+    b.setAttribute("aria-pressed",b.dataset.theme===name?"true":"false");
+  });
+  try{localStorage.setItem("reyon-takip-theme",name)}catch(e){}
+}
+function initAppTheme(){
+  let saved="forest";
+  try{saved=localStorage.getItem("reyon-takip-theme")||"forest"}catch(e){}
+  applyAppTheme(saved);
+  const options=$("#themeOptions");
+  if(options)options.addEventListener("click",e=>{
+    const button=e.target.closest("[data-theme]");
+    if(button)applyAppTheme(button.dataset.theme);
+  });
+}
+initAppTheme();
+
 (async()=>{try{db=await openDB();await renderDashboard();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
       .then(reg => reg.update().catch(()=>{}))
       .catch(()=>{})}catch(e){alert("Yerel kayıt açılamadı. Chrome ile deneyin.")}})();

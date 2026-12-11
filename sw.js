@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v11-urun-kart-tiklama";
+const CACHE = "reyon-takip-v12-tema-secimi";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
