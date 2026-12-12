@@ -37,11 +37,13 @@ window.addEventListener('popstate',()=>{
   else{history.pushState({reyonView:'dashboard'},'',location.pathname+location.search+'#dashboard');if(!document.querySelector('.view.active')||document.querySelector('.view.active').id!=='dashboard')showView('dashboard',{record:false});else toast('Önceki uygulama ekranı bulunmuyor.')}
 });
 function modal(t,h){
+  if(typeof updateBottomNavSpace === "function") updateBottomNavSpace();
   if(!modalHistoryActive){
     history.pushState({reyonView:document.querySelector('.view.active')?.id||'dashboard',reyonModal:true},'',location.href);
     modalHistoryActive=true;
   }
-  $("#modalTitle").textContent=t;$("#modalBody").innerHTML=h;$("#modalBackdrop").hidden=false
+  $("#modalTitle").textContent=t;$("#modalBody").innerHTML=h;$("#modalBackdrop").hidden=false;
+  requestAnimationFrame(()=>{ if(typeof updateBottomNavSpace === "function") updateBottomNavSpace(); });
 }
 let scanStream=null,scanTimer=null,scanDetector=null;
 function stopScanner(){if(scanTimer)clearTimeout(scanTimer);scanTimer=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}scanDetector=null;const v=$("#barcodeVideo");if(v)v.srcObject=null}

@@ -504,3 +504,70 @@ body {
   .nav { min-height: 78px !important; }
   .nav-btn, .nav-btn.active { height: 62px !important; min-height: 62px !important; max-height: 62px !important; }
 }
+
+
+/* v22: reliable bottom-sheet layout above the bottom navigation.
+   The sheet owns its own scroll area; the navigation stays visible and tappable. */
+:root { --bottom-nav-height: 84px; }
+#modalBackdrop.backdrop {
+  position: fixed !important;
+  inset: 0 0 var(--bottom-nav-height, 84px) 0 !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  z-index: 40 !important;
+  background: rgba(9,27,19,.58) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+  backdrop-filter: blur(5px) !important;
+}
+#modalBackdrop.backdrop[hidden] { display: none !important; }
+#modalBackdrop .modal {
+  position: relative !important;
+  display: flex !important;
+  flex: 0 1 auto !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 620px !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 18px 18px 14px !important;
+  overflow: hidden !important;
+  border-radius: 26px 26px 0 0 !important;
+  background: #f8faf8 !important;
+  box-sizing: border-box !important;
+}
+#modalBackdrop .modal-head {
+  position: relative !important;
+  top: auto !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin: 0 0 12px !important;
+  padding: 2px 0 10px !important;
+  background: #f8faf8 !important;
+}
+#modalBackdrop .modal-head h2 { min-width: 0 !important; overflow-wrap: anywhere !important; }
+#modalBackdrop #modalBody {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  padding: 0 0 18px !important;
+}
+#modalBackdrop .detail-photo { max-height: 170px; }
+#modalBackdrop .actions { padding-bottom: 10px !important; }
+.nav { z-index: 50 !important; }
+@media (min-width: 600px) {
+  #modalBackdrop.backdrop { inset: 0 !important; align-items: center !important; padding: 20px !important; }
+  #modalBackdrop .modal { max-height: 88vh !important; border-radius: 26px !important; }
+  .nav { z-index: 50 !important; }
+}
