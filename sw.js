@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v16-modal-geri-tusu";
+const CACHE = "reyon-takip-v17-alt-menu-premium";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
