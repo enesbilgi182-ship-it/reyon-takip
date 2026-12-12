@@ -24,3 +24,9 @@ VERI KORUMA:
 - Aisles, shelves ve products magazalari silinmez veya sifirlanmaz.
 - Tema tercihi localStorage'da korunur.
 - Service worker onbellegi yeni surum adi ile guncellenir.
+
+
+BU SURUMDE EK OLARAK:
+- Urun detayindaki + / - Stok butonu kaldirildi. Sayim yap ve diger urun islemleri korunmustur.
+- Arayuz; kartlar, ust baslik, gezinme cubugu, modal pencereler, butonlar ve form alanlarinda daha modern gorunumle yenilendi.
+- Veritabani adi/surumu ve kayit yapisi degistirilmedi.
