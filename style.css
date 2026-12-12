@@ -248,3 +248,5 @@ main {
   .theme-options{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}
   .theme-choice small{font-size:9px}
 }
+
+.aisle-card{cursor:pointer;min-height:78px}.aisle-card:active{background:#f5faf7}.aisle-open-hint{font-size:30px;color:#668075;font-weight:500;padding:0 8px}.danger-text{color:#a23c34}

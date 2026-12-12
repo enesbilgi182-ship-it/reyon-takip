@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v13-alti-ozellik";
+const CACHE = "reyon-takip-v14-reyon-raf-duzenleme";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
