@@ -326,3 +326,77 @@ main{width:100%;max-width:780px;padding:22px 20px 30px;margin:0 auto}.view{min-h
 .backdrop{z-index:8}.toast{z-index:10}
 @media(max-width:420px){.topbar{min-height:132px;padding-left:18px;padding-right:16px}.brand-mark{width:56px;height:56px}.topbar b{font-size:21px}.topbar small{font-size:12px}.offline{font-size:10px;padding:7px 9px}main{padding:18px 14px 28px}.hero{min-height:230px;padding:23px 18px}.hero h1{max-width:70%;font-size:29px}.hero p:last-child{max-width:69%;font-size:14px}.hero:after{font-size:76px;right:4px}.stats article{padding:14px 9px;min-height:102px}.stats small{font-size:10px}.stats strong{font-size:26px}.section-head h2{font-size:23px}.nav{padding-left:9px;padding-right:9px}.nav-btn{min-height:72px;font-size:12px}.nav-btn svg{width:27px;height:27px}}
 @media(min-width:600px){.nav{left:50%;right:auto;transform:translateX(-50%);max-width:780px;border-radius:30px 30px 0 0}.topbar{padding-left:max(22px,calc((100% - 740px)/2));padding-right:max(22px,calc((100% - 740px)/2))}}
+
+
+/* FIX v18: force the bottom navigation to remain a horizontal bottom bar
+   on narrow Android/TWA screens; prevent flex stretching into a side rail. */
+html, body {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+body {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important;
+}
+main {
+  display: block !important;
+  width: 100% !important;
+  max-width: 780px !important;
+  margin: 0 auto !important;
+  padding-bottom: 28px !important;
+}
+.view { display: none; }
+.view.active { display: block !important; }
+.nav {
+  position: fixed !important;
+  top: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  inset-inline: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 96px !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  gap: 2px !important;
+  padding: 10px 12px calc(16px + env(safe-area-inset-bottom)) !important;
+  border-radius: 30px 30px 0 0 !important;
+  background: linear-gradient(135deg,#0b452e,#00351f) !important;
+  z-index: 20 !important;
+  transform: none !important;
+}
+.nav-btn {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  height: 78px !important;
+  min-height: 78px !important;
+  max-height: 78px !important;
+  align-self: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 7px 2px !important;
+  margin: 0 !important;
+  border-radius: 22px !important;
+  white-space: nowrap !important;
+}
+.nav-btn.active {
+  height: 78px !important;
+  min-height: 78px !important;
+  max-height: 78px !important;
+  width: auto !important;
+}
+@media (min-width: 600px) {
+  .nav {
+    left: 50% !important;
+    right: auto !important;
+    width: min(100%, 780px) !important;
+    transform: translateX(-50%) !important;
+  }
+}

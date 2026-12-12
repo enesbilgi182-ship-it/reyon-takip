@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v17-alt-menu-premium";
+const CACHE = "reyon-takip-v18-nav-layout-fix";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
