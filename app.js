@@ -9,6 +9,14 @@ function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2300)}
 let viewHistory=[];
 let modalHistoryActive=false;
+let suppressNextPopState=false;
+function closeModalForNavigation(){
+  if(!modalHistoryActive){hideModalVisual();return;}
+  modalHistoryActive=false;
+  hideModalVisual();
+  suppressNextPopState=true;
+  history.back();
+}
 function showView(id, options={}){
   const current=document.querySelector('.view.active')?.id || 'dashboard';
   if(options.record!==false && id!==current){viewHistory.push(current);history.pushState({reyonView:id},'',`#${id}`)}
@@ -18,6 +26,7 @@ function showView(id, options={}){
 }
 history.replaceState({reyonView:'dashboard'},'',location.pathname+location.search+'#dashboard');
 window.addEventListener('popstate',()=>{
+  if(suppressNextPopState){suppressNextPopState=false;return;}
   if(modalHistoryActive){
     modalHistoryActive=false;
     hideModalVisual();
@@ -234,7 +243,11 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("click",e=>{
   const view=e.target.closest("[data-view]");
-  if(view){showView(view.dataset.view);return;}
+  if(view){
+    if(!$('#modalBackdrop').hidden)closeModalForNavigation();
+    showView(view.dataset.view);
+    return;
+  }
   const editShelf=e.target.closest("[data-edit-shelf]");
   if(editShelf){e.preventDefault();e.stopPropagation();renameShelf(editShelf.dataset.editShelf);return;}
   const deleteShelfButton=e.target.closest("[data-delete-shelf]");
@@ -252,6 +265,21 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const card=e.target.closest(".aisle-card[data-open-aisle]");if(card){e.preventDefault();openAisle(card.dataset.openAisle);}});
 $("#addAisleBtn").onclick=addAisle;$("#addShelfBtn").onclick=addShelf;$("#addProductBtn").onclick=()=>productForm();$("#countModeBtn").onclick=startCountMode;$("#backHomeBtn").onclick=()=>showView("dashboard");$("#editAisleBtn").onclick=async()=>{const a=(await all("aisles")).find(x=>x.id===currentAisleId);modal("Reyonu düzenle",`<form id="renameForm"><div class="field"><label>Reyon adı</label><input name="name" required value="${esc(a.name)}"></div><button class="primary full">Kaydet</button></form>`);$("#renameForm").onsubmit=async e=>{e.preventDefault();a.name=e.target.name.value.trim();await put("aisles",a);closeModal();renderAisle();renderDashboard()}};$("#deleteAisleBtn").onclick=()=>deleteAisle(currentAisleId);$("#closeModal").onclick=closeModal;$("#modalBackdrop").onclick=e=>{if(e.target.id==="modalBackdrop")closeModal()};$("#productSearch").oninput=renderProducts;$("#exportBtn").onclick=exportBackup;$("#importFile").onchange=e=>{if(e.target.files[0]&&confirm("Mevcut kayıtlar yedekteki kayıtlarla değiştirilecek. Devam edilsin mi?"))importBackup(e.target.files[0]);e.target.value=""};
+
+// Alt gezinme çubuğunun gerçek yüksekliğini ölç; açılır pencereler bu alanın üstünde kalsın.
+function updateBottomNavSpace(){
+  const nav=document.querySelector('.nav');
+  if(!nav)return;
+  const height=Math.ceil(nav.getBoundingClientRect().height);
+  document.documentElement.style.setProperty('--bottom-nav-height', `${height}px`);
+}
+updateBottomNavSpace();
+window.addEventListener('resize',updateBottomNavSpace,{passive:true});
+if('ResizeObserver' in window){
+  const navResizeObserver=new ResizeObserver(updateBottomNavSpace);
+  const navElement=document.querySelector('.nav');
+  if(navElement)navResizeObserver.observe(navElement);
+}
 
 const APP_THEMES={
   forest:{primary:"#1b5944",soft:"#e5f1eb",ink:"#17523e",top:"#173f35"},

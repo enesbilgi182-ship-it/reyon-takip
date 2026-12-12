@@ -423,3 +423,27 @@ main {
   .backdrop { inset: 0 !important; z-index: 30 !important; }
   .modal { max-height: 88vh !important; }
 }
+
+
+/* FIX v20: calculate the modal's available area from the real bottom-nav height.
+   The navigation remains tappable; the modal content scrolls entirely above it. */
+@media (max-width: 599px) {
+  .backdrop {
+    inset: 0 0 var(--bottom-nav-height, 120px) 0 !important;
+    align-items: flex-end !important;
+    overflow: hidden !important;
+    z-index: 30 !important;
+  }
+  .modal {
+    width: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (min-width: 600px) {
+  .backdrop { inset: 0 !important; z-index: 30 !important; }
+  .modal { max-height: 88vh !important; overflow-y: auto !important; }
+}
