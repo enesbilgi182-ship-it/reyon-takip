@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v20-dynamic-modal-nav";
+const CACHE = "reyon-takip-v21-compact-nav-modal-scroll";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {

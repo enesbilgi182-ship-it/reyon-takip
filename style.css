@@ -447,3 +447,60 @@ main {
   .backdrop { inset: 0 !important; z-index: 30 !important; }
   .modal { max-height: 88vh !important; overflow-y: auto !important; }
 }
+
+
+/* FIX v21: compact bottom navigation and keep every modal action above it. */
+body {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+}
+.nav {
+  min-height: 78px !important;
+  height: auto !important;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) !important;
+  gap: 4px !important;
+  align-items: center !important;
+}
+.nav-btn,
+.nav-btn.active {
+  height: 62px !important;
+  min-height: 62px !important;
+  max-height: 62px !important;
+  padding: 4px 2px !important;
+  border-radius: 17px !important;
+  gap: 2px !important;
+  font-size: 12px !important;
+}
+.nav-btn svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+@media (max-width: 599px) {
+  .backdrop {
+    inset: 0 0 calc(var(--bottom-nav-height, 88px) + 8px) 0 !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    z-index: 40 !important;
+    min-height: 0 !important;
+  }
+  .modal {
+    position: relative !important;
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom)) !important;
+  }
+  .actions { padding-bottom: 8px !important; }
+}
+@media (min-width: 600px) {
+  .nav { min-height: 78px !important; }
+  .nav-btn, .nav-btn.active { height: 62px !important; min-height: 62px !important; max-height: 62px !important; }
+}
