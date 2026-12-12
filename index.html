@@ -11,6 +11,7 @@
 <main>
 <section id="dashboard" class="view active">
 <div class="hero"><p class="eyebrow">STOK DURUMU</p><h1>Reyonların kontrol altında.</h1><p>Raflarını düzenle, stoklarını say, ikmal ihtiyacını gör.</p></div>
+<button class="secondary full" id="countModeBtn">▣ Barkodla sayım başlat</button>
 <div class="stats"><article><small>Kayıtlı ürün</small><strong id="totalProducts">0</strong></article><article><small>İkmal gereken</small><strong id="lowProducts">0</strong></article><article><small>İkmal adedi</small><strong id="totalNeed">0</strong></article></div>
 <div class="section-head"><div><p class="eyebrow">MAĞAZA</p><h2>Reyonlar</h2></div><button class="primary" id="addAisleBtn">+ Reyon ekle</button></div>
 <div id="aisleList" class="stack"></div>
@@ -22,7 +23,6 @@
 <section id="restockView" class="view"><div class="section-head"><div><p class="eyebrow">ALIŞVERİŞ / DEPO DEĞİL</p><h2>İkmal listesi</h2></div><span id="restockCount" class="pill">0 ürün</span></div><p class="muted">İhtiyaç = raf kapasitesi − mevcut stok. Her raf ayrı hesaplanır.</p><div id="restockList" class="stack"></div></section>
 <section id="productsView" class="view">
 <div class="section-head"><div><p class="eyebrow">KAYITLAR</p><h2>Tüm ürünler</h2></div><button class="primary" id="addProductBtn">+ Ürün ekle</button></div>
-<button class="secondary full" id="countModeBtn">▣ Barkodla sayım başlat</button>
 <input id="productSearch" class="search" placeholder="Ürün adı, kod veya barkod ara">
 <div id="allProducts" class="stack"></div>
 </section>

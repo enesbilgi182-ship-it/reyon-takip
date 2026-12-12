@@ -1,7 +1,18 @@
-REYON TAKIP - TEMIZ KURULUM
-1) ZIP içindeki 5 dosyayı GitHub deposunun ana dizinine yükleyin.
-2) Aynı isimli dosyaların üzerine yazın.
-3) GitHub Pages ayarları main / root olarak kalmalı.
-4) Sayfa güncellendikten sonra Chrome'da siteyi yenileyin.
-5) Ürün fotoğrafı ve stok kayıtları cihazdaki IndexedDB'de saklanır.
-6) Bu sürüm eski demo kayıtlarını otomatik silmez. Temiz başlamak için uygulama içinden kayıtları sıfırlama özelliği henüz eklenmedi; isterseniz yeni kurulumda ayrı ve güvenli bir sıfırlama düğmesi eklenebilir.
+REYON TAKIP - 6 OZELLIK GUNCELLEMESI
+
+Bu paket mevcut Reyon Takip web uygulamasinin tum dosyalarini icerir.
+
+Guncellemeler:
+- Telefon geri tusu uygulama ici onceki ekrana doner.
+- Reyon adi duzenleme ve reyon silme.
+- Raf adi duzenleme ve raf silme.
+- Urunu baska rafa kopyalama (eski kayit korunur; yeni kaydin stogu bagimsizdir).
+- Ikmal listesindeki urune dokununca urun detaylari acilir.
+- Barkodla sayim baslat dugmesi Genel ekrana tasindi.
+
+Kurulum:
+GitHub Pages deposundaki index.html, app.js, style.css, sw.js, manifest.webmanifest ve README.txt dosyalarini bu pakettekilerle degistirin.
+Mevcut uygulamayi telefondan silmeyin. IndexedDB verileri ve tema tercihi korunur.
+Service worker surumu yenilendi; uygulama yeniden acildiginda guncel dosyalar indirilir.
+
+Veri tabani adi ve surumu degistirilmemistir. Bu paket veri sifirlamaz.
