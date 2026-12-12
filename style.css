@@ -571,3 +571,84 @@ body {
   #modalBackdrop .modal { max-height: 88vh !important; border-radius: 26px !important; }
   .nav { z-index: 50 !important; }
 }
+
+
+/* v23: modal içerik görünürlüğü için sade, tek kaydırma alanlı düzen.
+   Önceki sürümlerdeki iç içe flex/overflow kuralları kaldırılmadan ezilir. */
+#modalBackdrop.backdrop {
+  position: fixed !important;
+  inset: 0 0 calc(var(--bottom-nav-height, 96px) + env(safe-area-inset-bottom, 0px)) 0 !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  z-index: 60 !important;
+  background: rgba(9,27,19,.58) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+  backdrop-filter: blur(5px) !important;
+}
+#modalBackdrop.backdrop[hidden] { display: none !important; }
+#modalBackdrop .modal {
+  display: block !important;
+  position: relative !important;
+  flex: none !important;
+  width: 100% !important;
+  max-width: 620px !important;
+  height: auto !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 18px 18px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  touch-action: pan-y !important;
+  border-radius: 26px 26px 0 0 !important;
+  background: #fffaf2 !important;
+  color: #173a2a !important;
+  box-sizing: border-box !important;
+}
+#modalBackdrop .modal-head {
+  position: relative !important;
+  display: flex !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin: 0 0 14px !important;
+  padding: 0 0 10px !important;
+  background: #fffaf2 !important;
+}
+#modalBackdrop .modal-head h2 {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  color: #123d2b !important;
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+  overflow-wrap: anywhere !important;
+}
+#modalBackdrop .modal-head button { flex: 0 0 42px !important; }
+#modalBackdrop #modalBody {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 1px !important;
+  flex: none !important;
+  overflow: visible !important;
+  color: #173a2a !important;
+  padding: 0 0 12px !important;
+}
+#modalBackdrop #modalBody > * { max-width: 100%; }
+#modalBackdrop .detail-photo { display: block !important; width: 100% !important; max-height: 190px !important; object-fit: contain !important; }
+#modalBackdrop .detail-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+#modalBackdrop .detail-cell { color: #173a2a !important; }
+#modalBackdrop .actions { display: grid !important; gap: 9px !important; padding-bottom: 12px !important; }
+@media (min-width: 600px) {
+  #modalBackdrop.backdrop { inset: 0 !important; align-items: center !important; padding: 20px !important; }
+  #modalBackdrop .modal { width: min(100%, 620px) !important; max-height: 88vh !important; border-radius: 26px !important; }
+}

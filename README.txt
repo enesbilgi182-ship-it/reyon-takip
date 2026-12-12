@@ -30,3 +30,11 @@ BU SURUMDE EK OLARAK:
 - Urun detayindaki + / - Stok butonu kaldirildi. Sayim yap ve diger urun islemleri korunmustur.
 - Arayuz; kartlar, ust baslik, gezinme cubugu, modal pencereler, butonlar ve form alanlarinda daha modern gorunumle yenilendi.
 - Veritabani adi/surumu ve kayit yapisi degistirilmedi.
+
+
+V23 MODAL DUZELTMESI:
+- Modal yapisi ic ice flex kaydirma yerine tek, normal akisli kaydirma alani olarak duzenlendi.
+- Baslik ve modal govdesi acikca gorunur hale getirildi.
+- Alt gezinme cubugunun ustunde kalacak sekilde alan sinirlandi.
+- Modal icerigi kendi icinde kayar; butonlar alta erisilebilir.
+- IndexedDB adi/surumu degistirilmedi; kayit silme/sifirlama kodu eklenmedi.
