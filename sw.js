@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v18-nav-layout-fix";
+const CACHE = "reyon-takip-v19-modal-above-bottom-nav";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {

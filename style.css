@@ -400,3 +400,26 @@ main {
     transform: translateX(-50%) !important;
   }
 }
+
+/* FIX v19: keep bottom-sheet dialogs completely above the fixed bottom navigation.
+   The sheet remains independently scrollable, so every action stays reachable. */
+@media (max-width: 599px) {
+  .backdrop {
+    inset: 0 0 calc(106px + env(safe-area-inset-bottom)) 0 !important;
+    align-items: flex-end !important;
+    overflow: hidden !important;
+    z-index: 30 !important;
+  }
+  .modal {
+    width: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding-bottom: 24px !important;
+  }
+}
+@media (min-width: 600px) {
+  .backdrop { inset: 0 !important; z-index: 30 !important; }
+  .modal { max-height: 88vh !important; }
+}
