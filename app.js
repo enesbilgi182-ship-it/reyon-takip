@@ -8,6 +8,7 @@ function del(n,id){return new Promise((res,rej)=>{const t=db.transaction(n,"read
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2300)}
 let viewHistory=[];
+let modalHistoryActive=false;
 function showView(id, options={}){
   const current=document.querySelector('.view.active')?.id || 'dashboard';
   if(options.record!==false && id!==current){viewHistory.push(current);history.pushState({reyonView:id},'',`#${id}`)}
@@ -16,11 +17,31 @@ function showView(id, options={}){
   if(id==='dashboard')renderDashboard();if(id==='restockView')renderRestock();if(id==='productsView')renderProducts();if(id==='aisleView')renderAisle();
 }
 history.replaceState({reyonView:'dashboard'},'',location.pathname+location.search+'#dashboard');
-window.addEventListener('popstate',()=>{const previous=viewHistory.pop();if(previous){showView(previous,{record:false})}else{history.pushState({reyonView:'dashboard'},'',location.pathname+location.search+'#dashboard');if(!document.querySelector('.view.active')||document.querySelector('.view.active').id!=='dashboard')showView('dashboard',{record:false});else toast('Önceki uygulama ekranı bulunmuyor.')}});
-function modal(t,h){$("#modalTitle").textContent=t;$("#modalBody").innerHTML=h;$("#modalBackdrop").hidden=false}
+window.addEventListener('popstate',()=>{
+  if(modalHistoryActive){
+    modalHistoryActive=false;
+    hideModalVisual();
+    return;
+  }
+  const previous=viewHistory.pop();
+  if(previous){showView(previous,{record:false})}
+  else{history.pushState({reyonView:'dashboard'},'',location.pathname+location.search+'#dashboard');if(!document.querySelector('.view.active')||document.querySelector('.view.active').id!=='dashboard')showView('dashboard',{record:false});else toast('Önceki uygulama ekranı bulunmuyor.')}
+});
+function modal(t,h){
+  if(!modalHistoryActive){
+    history.pushState({reyonView:document.querySelector('.view.active')?.id||'dashboard',reyonModal:true},'',location.href);
+    modalHistoryActive=true;
+  }
+  $("#modalTitle").textContent=t;$("#modalBody").innerHTML=h;$("#modalBackdrop").hidden=false
+}
 let scanStream=null,scanTimer=null,scanDetector=null;
 function stopScanner(){if(scanTimer)clearTimeout(scanTimer);scanTimer=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}scanDetector=null;const v=$("#barcodeVideo");if(v)v.srcObject=null}
-function closeModal(){stopScanner();stopCountScanner();$("#modalBackdrop").hidden=true;$("#modalBody").innerHTML=""}
+function hideModalVisual(){stopScanner();stopCountScanner();$("#modalBackdrop").hidden=true;$("#modalBody").innerHTML=""}
+function closeModal(){
+  const shouldGoBack=modalHistoryActive;
+  hideModalVisual();
+  if(shouldGoBack)history.back();
+}
 function imgTag(p){return p.photo?`<img src="${p.photo}" alt="${esc(p.name)}">`:`<div class="product-placeholder">▧</div>`}
 async function renderDashboard(){const [a,s,p]=await Promise.all([all("aisles"),all("shelves"),all("products")]);$("#totalProducts").textContent=p.length;const low=p.filter(x=>x.stock<x.capacity);$("#lowProducts").textContent=low.length;$("#totalNeed").textContent=low.reduce((n,x)=>n+Math.max(0,x.capacity-x.stock),0);$("#aisleList").innerHTML=a.length?a.map(x=>{const ss=s.filter(y=>y.aisleId===x.id);return `<article class="aisle-card" role="button" tabindex="0" data-open-aisle="${x.id}" aria-label="${esc(x.name)} reyonunu aç"><div><h3>${esc(x.name)}</h3><p>${ss.length} raf • ${p.filter(z=>ss.some(q=>q.id===z.shelfId)).length} ürün</p></div><span class="aisle-open-hint" aria-hidden="true">›</span></article>`}).join(""):`<div class="empty">Henüz reyon eklenmedi. Başlamak için reyon ekle.</div>`}
 async function renderAisle(){const [a,s,p]=await Promise.all([all("aisles"),all("shelves"),all("products")]);const aisle=a.find(x=>x.id===currentAisleId);if(!aisle){showView("dashboard");return}$("#aisleTitle").textContent=aisle.name;const ss=s.filter(x=>x.aisleId===aisle.id).sort((x,y)=>x.order-y.order);$("#shelfList").innerHTML=ss.length?ss.map(sh=>{const pp=p.filter(x=>x.shelfId===sh.id).sort((x,y)=>(x.position??0)-(y.position??0));return `<section class="shelf"><div class="shelf-label"><span>${esc(sh.name)}</span><div class="inline"><button class="ghost" data-edit-shelf="${sh.id}">Düzenle</button><button class="ghost danger-text" data-delete-shelf="${sh.id}">Sil</button><button class="secondary" data-add-shelf-product="${sh.id}">+ Ürün</button></div></div><p class="shelf-hint">Ürünleri yana kaydır. Sıralamak için kartların altındaki okları kullan.</p><div class="products-on-shelf" data-shelf-products="${sh.id}">${pp.map(pr=>`<div class="product-slot" data-product-slot="${pr.id}"><button class="product-tile" data-product="${pr.id}">${imgTag(pr)}<strong>${esc(pr.name)}</strong><small>${pr.stock}/${pr.capacity} adet</small></button><div class="position-controls" aria-label="Ürün sırası"><button type="button" class="position-btn" data-move-product="${pr.id}" data-direction="-1" aria-label="Sola taşı">←</button><button type="button" class="position-btn" data-move-product="${pr.id}" data-direction="1" aria-label="Sağa taşı">→</button></div></div>`).join("")||'<p class="muted">Bu rafta ürün yok.</p>'}</div></section>`}).join(""):`<div class="empty">Bu reyonda henüz raf yok.</div>`}
