@@ -1,18 +1,26 @@
-REYON TAKIP - 6 OZELLIK GUNCELLEMESI
+REYON TAKIP - REYON / RAF ARAYUZ DUZELTMESI
 
-Bu paket mevcut Reyon Takip web uygulamasinin tum dosyalarini icerir.
+Bu paket, calistigi dogrulanan Reyon_Takip_6_Ozellik_Guncelleme paketinin uzerine hazirlanmistir.
 
-Guncellemeler:
-- Telefon geri tusu uygulama ici onceki ekrana doner.
-- Reyon adi duzenleme ve reyon silme.
-- Raf adi duzenleme ve raf silme.
-- Urunu baska rafa kopyalama (eski kayit korunur; yeni kaydin stogu bagimsizdir).
-- Ikmal listesindeki urune dokununca urun detaylari acilir.
-- Barkodla sayim baslat dugmesi Genel ekrana tasindi.
+Dosyalar: index.html, app.js, style.css, manifest.webmanifest, sw.js, README.txt
 
-Kurulum:
-GitHub Pages deposundaki index.html, app.js, style.css, sw.js, manifest.webmanifest ve README.txt dosyalarini bu pakettekilerle degistirin.
-Mevcut uygulamayi telefondan silmeyin. IndexedDB verileri ve tema tercihi korunur.
-Service worker surumu yenilendi; uygulama yeniden acildiginda guncel dosyalar indirilir.
+YUKLEME:
+1. Bu ZIP'i telefonda cikartin.
+2. GitHub reyon-takip deposunda Add file > Upload files secin.
+3. ZIP icindeki alti dosyayi depo kokune yukleyip mevcut dosyalarin uzerine yazin.
+4. Commit changes ile main dalina kaydedin.
+5. Uygulamayi tamamen kapatip yeniden acin. APK'yi kaldirmayin veya yeniden kurmayin.
 
-Veri tabani adi ve surumu degistirilmemistir. Bu paket veri sifirlamaz.
+BU SURUMDE:
+- Genel ekranda reyon kartlarinda Duzenle/Sil/Ac butonlari yoktur; karta dokunmak reyonu acar.
+- Reyon ekraninin ustunde Duzenle ve Sil butonlari vardir.
+- Raf Duzenle ve Sil butonlarinin tiklama olaylari baglanmistir.
+- Reyon/raf silme islemleri onay ister.
+- Onceki 6 ozellik korunmustur.
+
+VERI KORUMA:
+- IndexedDB adi ayni kalmistir: reyon-takip-db
+- Veritabani surumu ayni kalmistir: 1
+- Aisles, shelves ve products magazalari silinmez veya sifirlanmaz.
+- Tema tercihi localStorage'da korunur.
+- Service worker onbellegi yeni surum adi ile guncellenir.
