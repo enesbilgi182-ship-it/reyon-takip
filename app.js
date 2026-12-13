@@ -283,40 +283,13 @@ if('ResizeObserver' in window){
   if(navElement)navResizeObserver.observe(navElement);
 }
 
-const APP_THEMES={
-  forest:{primary:"#1b5944",soft:"#e5f1eb",ink:"#17523e",top:"#173f35"},
-  ocean:{primary:"#17658a",soft:"#e4f1f7",ink:"#145675",top:"#12445d"},
-  navy:{primary:"#344675",soft:"#e9edf7",ink:"#2e416d",top:"#263454"},
-  purple:{primary:"#70469a",soft:"#f0eafa",ink:"#633b8b",top:"#4e326d"},
-  plum:{primary:"#853f69",soft:"#f5e9f0",ink:"#78365d",top:"#5e2e4a"},
-  rose:{primary:"#b44e68",soft:"#f8e9ee",ink:"#9d4059",top:"#793247"},
-  red:{primary:"#b7473d",soft:"#f8eae8",ink:"#a23c34",top:"#78302b"},
-  orange:{primary:"#bd672c",soft:"#f8eee5",ink:"#a75825",top:"#7f431f"},
-  amber:{primary:"#9b741d",soft:"#f5f0df",ink:"#806018",top:"#625018"},
-  slate:{primary:"#596675",soft:"#edf0f3",ink:"#4c5968",top:"#3e4854"}
-};
-function applyAppTheme(name){
-  const theme=APP_THEMES[name]||APP_THEMES.forest;
-  const root=document.documentElement;
-  root.style.setProperty("--theme-primary",theme.primary);
-  root.style.setProperty("--theme-soft",theme.soft);
-  root.style.setProperty("--theme-ink",theme.ink);
-  root.style.setProperty("--theme-top",theme.top);
-  document.querySelectorAll("[data-theme]").forEach(b=>{
-    b.classList.toggle("selected",b.dataset.theme===name);
-    b.setAttribute("aria-pressed",b.dataset.theme===name?"true":"false");
-  });
-  try{localStorage.setItem("reyon-takip-theme",name)}catch(e){}
-}
+// Sabit Premium tema: renk seçimi kaldırıldı, tüm cihazlarda aynı görünüm kullanılır.
 function initAppTheme(){
-  let saved="forest";
-  try{saved=localStorage.getItem("reyon-takip-theme")||"forest"}catch(e){}
-  applyAppTheme(saved);
-  const options=$("#themeOptions");
-  if(options)options.addEventListener("click",e=>{
-    const button=e.target.closest("[data-theme]");
-    if(button)applyAppTheme(button.dataset.theme);
-  });
+  const root=document.documentElement;
+  root.style.setProperty("--theme-primary", "#b74716");
+  root.style.setProperty("--theme-soft", "#f5e6cf");
+  root.style.setProperty("--theme-ink", "#173a2a");
+  root.style.setProperty("--theme-top", "#073c29");
 }
 initAppTheme();
 

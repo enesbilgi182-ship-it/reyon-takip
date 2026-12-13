@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v24-hero-market-image";
+const CACHE = "reyon-takip-v25-sabit-premium-tema";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./hero-market.png"];
 
 self.addEventListener("install", event => {
