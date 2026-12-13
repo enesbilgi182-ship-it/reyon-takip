@@ -652,3 +652,15 @@ body {
   #modalBackdrop.backdrop { inset: 0 !important; align-items: center !important; padding: 20px !important; }
   #modalBackdrop .modal { width: min(100%, 620px) !important; max-height: 88vh !important; border-radius: 26px !important; }
 }
+
+
+/* v24: premium ana ekran hero görseli */
+.hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:linear-gradient(105deg,#fff9ef 0%,#fff5e7 58%,#f5dfc3 100%)!important;}
+.hero .hero-market-image{position:absolute!important;z-index:0!important;top:0!important;right:0!important;width:49%!important;height:100%!important;display:block!important;object-fit:cover!important;object-position:58% center!important;border:0!important;border-radius:0 26px 26px 0!important;clip-path:ellipse(92% 86% at 94% 50%)!important;pointer-events:none!important;}
+.hero:before{content:""!important;position:absolute!important;z-index:1!important;top:-8%!important;right:43%!important;width:34px!important;height:116%!important;border-radius:50%!important;background:linear-gradient(180deg,#f7b32d,#e86f16)!important;transform:rotate(14deg)!important;opacity:1!important;clip-path:none!important;}
+.hero:after{content:none!important;display:none!important;}
+.hero>.eyebrow,.hero>h1,.hero>p:not(.eyebrow){position:relative!important;z-index:2!important;}
+.hero>.eyebrow{max-width:58%!important;}
+.hero>h1{max-width:59%!important;}
+.hero>p:last-child{max-width:59%!important;}
+@media(max-width:420px){.hero{min-height:230px!important;padding:23px 18px!important}.hero .hero-market-image{width:48%!important;object-position:59% center!important}.hero:before{right:42%!important;width:29px!important}.hero>h1{max-width:61%!important;font-size:clamp(25px,7vw,29px)!important}.hero>p:last-child{max-width:60%!important;font-size:14px!important;}}

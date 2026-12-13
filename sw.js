@@ -1,5 +1,5 @@
-const CACHE = "reyon-takip-v23-modal-block-scroll";
-const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest"];
+const CACHE = "reyon-takip-v24-hero-market-image";
+const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./hero-market.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
