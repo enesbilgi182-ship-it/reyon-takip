@@ -763,3 +763,38 @@ body {
   .hero>h1{max-width:47%!important;font-size:clamp(23px,6.3vw,28px)!important;line-height:1.12!important;}
   .hero>p:last-child{max-width:47%!important;font-size:13px!important;line-height:1.4!important;}
 }
+
+/* v28: Hero gorselinde referanstaki dalgali krem-beyaz/turuncu gecis */
+.hero{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:linear-gradient(105deg,#fff8ed 0%,#fff5e8 58%,#f4dfc4 100%)!important;
+}
+.hero .hero-market-image{
+  position:absolute!important;z-index:0!important;top:0!important;right:0!important;
+  width:51%!important;height:100%!important;display:block!important;
+  object-fit:cover!important;object-position:58% center!important;
+  border:0!important;border-radius:0 26px 26px 0!important;
+  clip-path:none!important;pointer-events:none!important;
+}
+.hero:before{
+  content:""!important;display:block!important;position:absolute!important;
+  z-index:1!important;inset:0!important;width:100%!important;height:100%!important;
+  right:auto!important;top:0!important;transform:none!important;border-radius:0!important;
+  opacity:1!important;pointer-events:none!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' preserveAspectRatio='none'%3E%3Cpath d='M600 0 C575 55 520 88 490 128 C455 175 485 216 448 258 C420 286 380 300 330 300 L365 300 C405 289 443 269 470 241 C510 199 480 168 516 128 C550 89 613 52 635 0 Z' fill='%23f59e0b'/%3E%3Cpath d='M600 0 C575 55 520 88 490 128 C455 175 485 216 448 258 C420 286 380 300 330 300' fill='none' stroke='%23fffaf2' stroke-width='7'/%3E%3C/svg%3E")!important;
+  background-size:100% 100%!important;background-repeat:no-repeat!important;
+}
+.hero:after{content:none!important;display:none!important;}
+.hero>.eyebrow,.hero>h1,.hero>p:not(.eyebrow){position:relative!important;z-index:2!important;}
+.hero>.eyebrow{max-width:47%!important;}
+.hero>h1{max-width:48%!important;}
+.hero>p:last-child{max-width:47%!important;}
+@media(max-width:420px){
+ .hero{min-height:230px!important;padding:23px 18px!important;}
+ .hero .hero-market-image{width:51%!important;object-position:59% center!important;}
+ .hero>.eyebrow{max-width:47%!important;}
+ .hero>h1{max-width:47%!important;font-size:clamp(23px,6.3vw,28px)!important;line-height:1.12!important;}
+ .hero>p:last-child{max-width:47%!important;font-size:13px!important;line-height:1.4!important;}
+}
