@@ -853,3 +853,59 @@ body {
   object-fit:cover!important;
   object-position:58% center!important;
 }
+
+
+/* v31: Dalga sag tarafa alindi; foto kenari turuncu ayiriciya sifir boslukla birlesir */
+.hero .hero-market-image{
+  width:100%!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
+  height:100%!important;object-fit:cover!important;object-position:62% center!important;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M565 0 C530 55 490 82 475 128 C455 183 490 220 445 267 C425 287 392 297 355 300 L800 300 L800 0 Z'/%3E%3C/svg%3E")!important;
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M565 0 C530 55 490 82 475 128 C455 183 490 220 445 267 C425 287 392 297 355 300 L800 300 L800 0 Z'/%3E%3C/svg%3E")!important;
+  -webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;
+  -webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;
+}
+.hero:before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' preserveAspectRatio='none'%3E%3Cpath d='M565 0 C530 55 490 82 475 128 C455 183 490 220 445 267 C425 287 392 297 355 300' fill='none' stroke='%23fffaf2' stroke-width='7'/%3E%3Cpath d='M565 0 C530 55 490 82 475 128 C455 183 490 220 445 267 C425 287 392 297 355 300' fill='none' stroke='%23f59e0b' stroke-width='19'/%3E%3C/svg%3E")!important;
+  background-size:100% 100%!important;background-repeat:no-repeat!important;
+}
+.hero>.eyebrow{max-width:44%!important;}
+.hero>h1{max-width:45%!important;}
+.hero>p:last-child{max-width:44%!important;}
+@media(max-width:420px){
+ .hero .hero-market-image{object-position:63% center!important;}
+ .hero>.eyebrow{max-width:44%!important;}
+ .hero>h1{max-width:44%!important;font-size:clamp(22px,6vw,27px)!important;line-height:1.12!important;}
+ .hero>p:last-child{max-width:43%!important;font-size:13px!important;line-height:1.4!important;}
+}
+
+/* v31: Hero dalgali gecisi saga alindi; metinle cakisma ve acik renk boslugu giderildi */
+.hero{
+  background:#fff7eb!important;
+}
+.hero .hero-market-image{
+  left:0!important;right:0!important;top:0!important;bottom:0!important;
+  width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:62% center!important;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M560 0 C525 55 480 82 465 128 C445 183 480 220 435 267 C415 287 382 297 345 300 L800 300 L800 0 Z'/%3E%3C/svg%3E")!important;
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M560 0 C525 55 480 82 465 128 C445 183 480 220 435 267 C415 287 382 297 345 300 L800 300 L800 0 Z'/%3E%3C/svg%3E")!important;
+  -webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;
+  -webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;
+}
+.hero:before{
+  content:""!important;display:block!important;position:absolute!important;
+  z-index:1!important;inset:0!important;width:100%!important;height:100%!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' preserveAspectRatio='none'%3E%3Cpath d='M560 0 C525 55 480 82 465 128 C445 183 480 220 435 267 C415 287 382 297 345 300' fill='none' stroke='%23fffaf2' stroke-width='35'/%3E%3Cpath d='M560 0 C525 55 480 82 465 128 C445 183 480 220 435 267 C415 287 382 297 345 300' fill='none' stroke='%23f59e0b' stroke-width='19'/%3E%3C/svg%3E")!important;
+  background-size:100% 100%!important;background-repeat:no-repeat!important;
+  pointer-events:none!important;opacity:1!important;
+}
+.hero>.eyebrow,.hero>h1,.hero>p:not(.eyebrow){position:relative!important;z-index:2!important;}
+.hero>.eyebrow{max-width:52%!important;}
+.hero>h1{max-width:52%!important;}
+.hero>p:last-child{max-width:51%!important;}
+@media(max-width:420px){
+  .hero{min-height:230px!important;padding:23px 18px!important;}
+  .hero .hero-market-image{object-position:62% center!important;}
+  .hero>.eyebrow{max-width:51%!important;}
+  .hero>h1{max-width:51%!important;font-size:clamp(23px,6.3vw,28px)!important;line-height:1.12!important;}
+  .hero>p:last-child{max-width:49%!important;font-size:13px!important;line-height:1.4!important;}
+}
