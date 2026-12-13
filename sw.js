@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v28-dalgali-hero-gecis";
+const CACHE = "reyon-takip-v29-dalgali-maske-duzeltme";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./hero-market.png"];
 
 self.addEventListener("install", event => {
