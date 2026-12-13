@@ -1,9 +1,11 @@
 {
   "name": "Reyon Takip",
   "short_name": "Reyon Takip",
+  "description": "Reyon ve raf bazında ürün stoklarını takip edin, barkodla sayım yapın ve ikmal ihtiyaçlarını yönetin.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#fff7e9",
   "theme_color": "#06452f",
   "lang": "tr",
