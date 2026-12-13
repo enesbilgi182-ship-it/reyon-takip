@@ -664,3 +664,91 @@ body {
 .hero>h1{max-width:59%!important;}
 .hero>p:last-child{max-width:59%!important;}
 @media(max-width:420px){.hero{min-height:230px!important;padding:23px 18px!important}.hero .hero-market-image{width:48%!important;object-position:59% center!important}.hero:before{right:42%!important;width:29px!important}.hero>h1{max-width:61%!important;font-size:clamp(25px,7vw,29px)!important}.hero>p:last-child{max-width:60%!important;font-size:14px!important;}}
+
+/* v26: Raf alaninda krem tonlu, butunlesik premium kart tasarimi */
+.shelf{
+  background:linear-gradient(145deg,#fffaf2 0%,#fff5e7 100%) !important;
+  border:1px solid #f0dfc7 !important;
+  border-radius:24px !important;
+  padding:16px !important;
+  box-shadow:0 7px 20px rgba(93,61,29,.09) !important;
+}
+.shelf-label{color:#123d2b !important;}
+.shelf-label>span{font-size:16px !important;font-weight:850 !important;}
+.shelf-label .ghost,
+.shelf-label .secondary{
+  border-radius:18px !important;
+  min-height:42px !important;
+  padding:10px 13px !important;
+  box-shadow:0 3px 8px rgba(93,61,29,.07) !important;
+}
+.shelf-label .ghost{background:#f3eee3 !important;color:#214b38 !important;}
+.shelf-label .danger-text{background:#f9e8e4 !important;color:#a63d31 !important;}
+.shelf-label .secondary{background:#ffe4ad !important;color:#17432f !important;}
+.shelf-hint{color:#7d786d !important;font-size:11px !important;margin:2px 0 12px !important;}
+.products-on-shelf{padding:4px 2px 14px !important;gap:12px !important;}
+.products-on-shelf .product-slot{flex:0 0 154px !important;width:154px !important;}
+.products-on-shelf .product-tile{
+  position:relative !important;
+  overflow:hidden !important;
+  min-height:218px !important;
+  padding:12px 10px 14px !important;
+  gap:8px !important;
+  border:1px solid #f0e3d1 !important;
+  border-radius:22px !important;
+  background:linear-gradient(160deg,#fffaf2 0%,#fff4e6 100%) !important;
+  color:#123d2b !important;
+  box-shadow:0 5px 14px rgba(92,63,34,.10) !important;
+}
+.products-on-shelf .product-tile:after{
+  content:"" !important;
+  position:absolute !important;
+  z-index:0 !important;
+  right:-12px !important;
+  bottom:-16px !important;
+  width:76px !important;
+  height:34px !important;
+  border-radius:80% 0 20px 0 !important;
+  background:linear-gradient(135deg,#dce9c9,#9fbd79) !important;
+  opacity:.78 !important;
+  pointer-events:none !important;
+}
+.products-on-shelf .product-tile img,
+.products-on-shelf .product-tile .product-placeholder{
+  position:relative !important;
+  z-index:1 !important;
+  width:100% !important;
+  height:116px !important;
+  object-fit:contain !important;
+  border-radius:15px !important;
+  background:#fff7eb !important;
+}
+.products-on-shelf .product-tile strong{
+  position:relative !important;
+  z-index:1 !important;
+  color:#123d2b !important;
+  font-size:12px !important;
+  line-height:1.35 !important;
+}
+.products-on-shelf .product-tile small{
+  position:relative !important;
+  z-index:1 !important;
+  display:inline-block !important;
+  margin-top:1px !important;
+  padding:5px 12px !important;
+  border-radius:20px !important;
+  background:#edf0dc !important;
+  color:#244b36 !important;
+  font-size:11px !important;
+}
+.products-on-shelf .position-controls{gap:10px !important;margin-top:8px !important;}
+.products-on-shelf .position-controls .position-btn{
+  width:42px !important;height:42px !important;border-radius:50% !important;
+  background:#ffe6b9 !important;color:#10432f !important;
+  box-shadow:0 3px 7px rgba(92,63,34,.12) !important;
+}
+@media(max-width:380px){
+  .shelf{padding:12px !important;}
+  .shelf-label .ghost,.shelf-label .secondary{padding:9px 10px !important;font-size:12px !important;}
+  .products-on-shelf .product-slot{flex-basis:145px !important;width:145px !important;}
+}
