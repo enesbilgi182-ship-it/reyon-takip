@@ -752,3 +752,14 @@ body {
   .shelf-label .ghost,.shelf-label .secondary{padding:9px 10px !important;font-size:12px !important;}
   .products-on-shelf .product-slot{flex-basis:145px !important;width:145px !important;}
 }
+
+
+/* v27: hero metni turuncu ayirici ve gorselle cakismasin */
+.hero>.eyebrow{max-width:47%!important;}
+.hero>h1{max-width:48%!important;font-size:clamp(25px,6.2vw,34px)!important;line-height:1.12!important;overflow-wrap:normal!important;}
+.hero>p:last-child{max-width:47%!important;font-size:clamp(13px,3.5vw,16px)!important;line-height:1.42!important;}
+@media(max-width:420px){
+  .hero>.eyebrow{max-width:47%!important;}
+  .hero>h1{max-width:47%!important;font-size:clamp(23px,6.3vw,28px)!important;line-height:1.12!important;}
+  .hero>p:last-child{max-width:47%!important;font-size:13px!important;line-height:1.4!important;}
+}

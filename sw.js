@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v26-raf-premium-tasarim";
+const CACHE = "reyon-takip-v27-tekil-urun-hero-okunurluk";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./hero-market.png"];
 
 self.addEventListener("install", event => {
