@@ -11,6 +11,7 @@
 <section id="dashboard" class="view active">
 <div class="hero"><img class="hero-market-image" src="./hero-market.png" alt="Market rafları ve alışveriş arabası"><p class="eyebrow">STOK DURUMU</p><h1>Reyonların kontrol altında.</h1><p>Raflarını düzenle, stoklarını say, ikmal ihtiyacını gör.</p></div>
 <button class="secondary full" id="countModeBtn">▣ Barkodla sayım başlat</button>
+<div id="expiryDashboardAlert" class="expiry-dashboard-alert" hidden></div>
 <div class="stats"><article><small title="Aynı ürün farklı raflarda bulunsa da bir kez sayılır">Kayıtlı ürün</small><strong id="totalProducts">0</strong></article><article><small>İkmal gereken</small><strong id="lowProducts">0</strong></article><article><small>İkmal adedi</small><strong id="totalNeed">0</strong></article></div>
 <div class="section-head"><div><p class="eyebrow">MAĞAZA</p><h2>Reyonlar</h2></div><button class="primary" id="addAisleBtn">+ Reyon ekle</button></div>
 <div id="aisleList" class="stack"></div>
@@ -25,12 +26,14 @@
 <input id="productSearch" class="search" placeholder="Ürün adı, kod veya barkod ara">
 <div id="allProducts" class="stack"></div>
 </section>
-<section id="settingsView" class="view"><div class="section-head"><div><p class="eyebrow">VERİLERİN</p><h2>Yedekleme</h2></div></div><div class="panel"><p>Ürün, reyon ve raf kayıtlarını JSON dosyası olarak dışa aktarabilir veya geri yükleyebilirsin.</p><button class="primary full" id="exportBtn">Yedeği indir</button><label class="secondary full file-label">Yedekten geri yükle<input id="importFile" type="file" accept="application/json"></label><p class="muted">Veriler bu telefondaki tarayıcıda saklanır. Tarayıcı verilerini temizlersen kayıtlar silinebilir.</p></div></section>
+<section id="expiryView" class="view"><div class="section-head"><div><p class="eyebrow">TARİH KONTROLÜ</p><h2>SKT Takip</h2></div><span class="pill" id="expiryCount">SKT kayıtları</span></div><div class="expiry-summary" id="expirySummary"></div><div class="expiry-filters"><button class="active" data-expiry-filter="all">Tümü</button><button data-expiry-filter="past">Geçen / bugün</button><button data-expiry-filter="week">7 gün</button><button data-expiry-filter="month">30 gün</button><button data-expiry-filter="safe">Diğer</button></div><div id="expiryList" class="stack"></div><button id="expiryFab" class="expiry-fab" aria-label="SKT kaydı ekle">+</button></section>
+<section id="settingsView" class="view"><div class="section-head"><div><p class="eyebrow">VERİLERİN</p><h2>Yedekleme</h2></div></div><div class="panel"><p>Ürün, reyon, raf ve SKT kayıtlarını JSON dosyası olarak dışa aktarabilir veya geri yükleyebilirsin.</p><button class="primary full" id="exportBtn">Yedeği indir</button><label class="secondary full file-label">Yedekten geri yükle<input id="importFile" type="file" accept="application/json"></label><p class="muted">Veriler bu telefondaki tarayıcıda saklanır. Tarayıcı verilerini temizlersen kayıtlar silinebilir.</p></div></section>
 </main>
 <nav class="nav" aria-label="Ana menü">
 <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Genel</span></button>
 <button class="nav-btn" data-view="restockView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>İkmal</span></button>
 <button class="nav-btn" data-view="productsView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 12 3l8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg><span>Ürünler</span></button>
+<button class="nav-btn" data-view="expiryView"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h8"/><path d="m15 11 1.5 1.5L19 10"/></svg><span>SKT</span></button>
 <button class="nav-btn" data-view="settingsView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.9Z"/></svg><span>Ayarlar</span></button>
 </nav>
 <div id="modalBackdrop" class="backdrop" hidden><div class="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="Kapat">×</button></div><div id="modalBody"></div></div></div>

@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v33-manifest-aciklama-portre";
+const CACHE = "reyon-takip-v34-skt";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./hero-market.png", "./launchericon-192x192.png", "./launchericon-512x512.png"];
 
 self.addEventListener("install", event => {
