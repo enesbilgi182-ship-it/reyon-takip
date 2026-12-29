@@ -1,4 +1,4 @@
-const CACHE = "reyon-takip-v36-multi-skt";
+const CACHE = "reyon-takip-v37-depo-stok";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./hero-market.png", "./launchericon-192x192.png", "./launchericon-512x512.png"];
 
 self.addEventListener("install", event => {

@@ -919,3 +919,39 @@ body {
 
 /* SKT görünürlüğü ve yazıyla ürün arama */
 .expiry-info b{font-weight:900;font-size:12px;color:#176536}.expiry-card.expired .expiry-info b{color:#b42318}.expiry-card.soon-orange .expiry-info b{color:#b54708}.expiry-card.soon-yellow .expiry-info b{color:#805b00}.expiry-card.safe .expiry-info b{color:#176536}.expiry-product-results{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;margin-top:8px}.expiry-product-result{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;padding:10px 12px;border:1px solid #d8e2d9;border-radius:11px;background:#f7fbf7;color:#173a2a}.expiry-product-result strong{font-size:13px}.expiry-product-result small{font-size:10px;color:#596b60;overflow-wrap:anywhere}.expiry-search-selected{padding:10px 12px;border:1px solid #27834a;border-radius:11px;background:#e4f5e6;color:#176536;font-size:12px;font-weight:800}.expiry-search-empty{padding:10px;color:#7b5140;font-size:12px}
+
+
+/* Depo stok işareti: raf stoğundan bağımsız, tüm ürün yerleşimlerinde ortak gösterilir. */
+.product-row.depot-stock,
+.product-tile.depot-stock{
+  border: 2px solid #d58a18 !important;
+  box-shadow: 0 0 0 2px rgba(213,138,24,.13);
+}
+.depot-toggle{
+  flex:0 0 auto;
+  max-width:112px;
+  border:1px solid #cbd8ce;
+  border-radius:10px;
+  padding:8px 9px;
+  background:#f5f8f5;
+  color:#355b46;
+  font-size:10px;
+  font-weight:800;
+  line-height:1.25;
+}
+.depot-toggle.is-active{
+  border-color:#c77b12;
+  background:#fff1d6;
+  color:#87500a;
+}
+.depot-status-note{
+  margin:0 0 12px;
+  padding:10px 12px;
+  border:1px solid #d58a18;
+  border-radius:10px;
+  background:#fff4df;
+  color:#87500a;
+  font-size:13px;
+  font-weight:800;
+}
+.product-row-info{min-width:0}

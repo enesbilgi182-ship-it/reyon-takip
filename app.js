@@ -66,7 +66,7 @@ function uniqueProductKey(p){
   return "id:"+p.id;
 }
 async function renderDashboard(){const [a,s,p,expiryRecords]=await Promise.all([all("aisles"),all("shelves"),all("products"),all("expiryRecords")]);const expStats=expiryRecords.map(x=>expiryStatus(x.expiryDate));const expPast=expStats.filter(x=>x.days<=0).length,expSoon=expStats.filter(x=>x.days>0&&x.days<=30).length;const alertEl=$("#expiryDashboardAlert");if(alertEl){alertEl.hidden=expiryRecords.length===0;alertEl.innerHTML=expiryRecords.length?`<button class="expiry-alert-button" data-view="expiryView"><span>◷ SKT Takibi</span><strong>${expPast} geçmiş / bugün • ${expSoon} yaklaşan</strong><b>Görüntüle ›</b></button>`:""}$("#totalProducts").textContent=new Set(p.map(uniqueProductKey)).size;const low=p.filter(x=>x.stock<x.capacity);$("#lowProducts").textContent=low.length;$("#totalNeed").textContent=low.reduce((n,x)=>n+Math.max(0,x.capacity-x.stock),0);$("#aisleList").innerHTML=a.length?a.map(x=>{const ss=s.filter(y=>y.aisleId===x.id);return `<article class="aisle-card" role="button" tabindex="0" data-open-aisle="${x.id}" aria-label="${esc(x.name)} reyonunu aç"><div><h3>${esc(x.name)}</h3><p>${ss.length} raf • ${p.filter(z=>ss.some(q=>q.id===z.shelfId)).length} ürün</p></div><span class="aisle-open-hint" aria-hidden="true">›</span></article>`}).join(""):`<div class="empty">Henüz reyon eklenmedi. Başlamak için reyon ekle.</div>`}
-async function renderAisle(){const [a,s,p]=await Promise.all([all("aisles"),all("shelves"),all("products")]);const aisle=a.find(x=>x.id===currentAisleId);if(!aisle){showView("dashboard");return}$("#aisleTitle").textContent=aisle.name;const ss=s.filter(x=>x.aisleId===aisle.id).sort((x,y)=>x.order-y.order);$("#shelfList").innerHTML=ss.length?ss.map(sh=>{const pp=p.filter(x=>x.shelfId===sh.id).sort((x,y)=>(x.position??0)-(y.position??0));return `<section class="shelf"><div class="shelf-label"><span>${esc(sh.name)}</span><div class="inline"><button class="ghost" data-edit-shelf="${sh.id}">Düzenle</button><button class="ghost danger-text" data-delete-shelf="${sh.id}">Sil</button><button class="secondary" data-add-shelf-product="${sh.id}">+ Ürün</button></div></div><p class="shelf-hint">Ürünleri yana kaydır. Sıralamak için kartların altındaki okları kullan.</p><div class="products-on-shelf" data-shelf-products="${sh.id}">${pp.map(pr=>`<div class="product-slot" data-product-slot="${pr.id}"><button class="product-tile" data-product="${pr.id}">${imgTag(pr)}<strong>${esc(pr.name)}</strong><small>${pr.stock}/${pr.capacity} adet</small></button><div class="position-controls" aria-label="Ürün sırası"><button type="button" class="position-btn" data-move-product="${pr.id}" data-direction="-1" aria-label="Sola taşı">←</button><button type="button" class="position-btn" data-move-product="${pr.id}" data-direction="1" aria-label="Sağa taşı">→</button></div></div>`).join("")||'<p class="muted">Bu rafta ürün yok.</p>'}</div></section>`}).join(""):`<div class="empty">Bu reyonda henüz raf yok.</div>`}
+async function renderAisle(){const [a,s,p]=await Promise.all([all("aisles"),all("shelves"),all("products")]);const aisle=a.find(x=>x.id===currentAisleId);if(!aisle){showView("dashboard");return}$("#aisleTitle").textContent=aisle.name;const ss=s.filter(x=>x.aisleId===aisle.id).sort((x,y)=>x.order-y.order);$("#shelfList").innerHTML=ss.length?ss.map(sh=>{const pp=p.filter(x=>x.shelfId===sh.id).sort((x,y)=>(x.position??0)-(y.position??0));return `<section class="shelf"><div class="shelf-label"><span>${esc(sh.name)}</span><div class="inline"><button class="ghost" data-edit-shelf="${sh.id}">Düzenle</button><button class="ghost danger-text" data-delete-shelf="${sh.id}">Sil</button><button class="secondary" data-add-shelf-product="${sh.id}">+ Ürün</button></div></div><p class="shelf-hint">Ürünleri yana kaydır. Sıralamak için kartların altındaki okları kullan.</p><div class="products-on-shelf" data-shelf-products="${sh.id}">${pp.map(pr=>`<div class="product-slot" data-product-slot="${pr.id}"><button class="product-tile ${pr.depotStock?"depot-stock":""}" data-product="${pr.id}">${imgTag(pr)}<strong>${esc(pr.name)}</strong><small>${pr.stock}/${pr.capacity} adet</small></button><div class="position-controls" aria-label="Ürün sırası"><button type="button" class="position-btn" data-move-product="${pr.id}" data-direction="-1" aria-label="Sola taşı">←</button><button type="button" class="position-btn" data-move-product="${pr.id}" data-direction="1" aria-label="Sağa taşı">→</button></div></div>`).join("")||'<p class="muted">Bu rafta ürün yok.</p>'}</div></section>`}).join(""):`<div class="empty">Bu reyonda henüz raf yok.</div>`}
 function openAisle(id){currentAisleId=id;showView("aisleView");renderAisle()}
 function addAisle(){modal("Reyon ekle",`<form id="aisleForm"><div class="field"><label>Reyon adı</label><input name="name" required placeholder="Örn. İçecek Reyonu"></div><button class="primary full">Reyonu oluştur</button></form>`);$("#aisleForm").onsubmit=async e=>{e.preventDefault();await put("aisles",{id:uid(),name:e.target.name.value.trim()});closeModal();renderDashboard();toast("Reyon oluşturuldu")}}
 async function renameAisle(id){const a=(await all('aisles')).find(x=>x.id===id);if(!a)return;modal('Reyon adını düzenle',`<form id="renameAisleForm"><div class="field"><label>Reyon adı</label><input name="name" required value="${esc(a.name)}"></div><button class="primary full">Kaydet</button></form>`);$('#renameAisleForm').onsubmit=async e=>{e.preventDefault();a.name=e.target.name.value.trim();await put('aisles',a);closeModal();renderDashboard();if(currentAisleId===id)renderAisle();toast('Reyon adı güncellendi')}}
@@ -94,6 +94,7 @@ async function productGroupDetail(id){
     </section>`;
   }).join("");
   modal(p.name,`
+    ${p.depotStock?'<div class="depot-status-note">✓ Depoda stok var</div>':""}
     ${p.photo?`<img class="detail-photo" src="${p.photo}" alt="${esc(p.name)}">`: ""}
     <div class="detail-grid">
       <div class="detail-cell"><span>Ürün kodu</span><strong>${esc(p.code||"—")}</strong></div>
@@ -214,6 +215,21 @@ async function replenishProduct(id){
     toast(`${qty} adet rafa eklendi.`);
   };
 }
+async function toggleDepotStock(productId){
+  const products=await all("products");
+  const selected=products.find(x=>x.id===productId);
+  if(!selected)return;
+  const key=restockGroupKey(selected);
+  const related=products.filter(x=>restockGroupKey(x)===key);
+  const next=!related.some(x=>x.depotStock===true);
+  for(const item of related){
+    item.depotStock=next;
+    await put("products",item);
+  }
+  await renderProducts();
+  if($("#aisleView").classList.contains("active") && currentAisleId) await renderAisle();
+  toast(next?"Depoda stok var olarak işaretlendi":"Depo stok işareti kaldırıldı");
+}
 async function renderProducts(){
   const [products,shelves,aisles]=await Promise.all([all("products"),all("shelves"),all("aisles")]);
   const q=$("#productSearch").value.toLocaleLowerCase("tr");
@@ -234,10 +250,12 @@ async function renderProducts(){
     });
     const locationText=locations.length===1?locations[0]:`${locations.length} raf konumu`;
     const stockText=items.length===1?`Stok ${items[0].stock}/${items[0].capacity}`:`${items.length} raf kaydı • Toplam stok ${items.reduce((n,x)=>n+Number(x.stock||0),0)}`;
-    return `<article class="product-row" data-product-group="${esc(p.id)}" role="button" tabindex="0">
+    const depotStock=items.some(x=>x.depotStock===true);
+    return `<article class="product-row ${depotStock?"depot-stock":""}" data-product-group="${esc(p.id)}" role="button" tabindex="0">
       ${imgTag(p)}
-      <div><strong>${esc(p.name)}</strong><small>${esc(p.code||"Kod yok")} • ${locationText}</small><small>${stockText}</small></div>
+      <div class="product-row-info"><strong>${esc(p.name)}</strong><small>${esc(p.code||"Kod yok")} • ${locationText}</small><small>${stockText}</small></div>
       <div class="row-spacer"></div>
+      <button type="button" class="depot-toggle ${depotStock?"is-active":""}" data-toggle-depot="${esc(p.id)}" aria-pressed="${depotStock}">${depotStock?"✓ Depoda var":"Depoda stok var"}</button>
     </article>`;
   }).join(""):`<div class="empty">Ürün bulunamadı.</div>`;
 }
@@ -287,6 +305,15 @@ document.addEventListener("click",e=>{
     e.preventDefault();
     e.stopPropagation();
     moveShelfProduct(move.dataset.moveProduct, Number(move.dataset.direction));
+  }
+});
+document.addEventListener("click",e=>{
+  const depot=e.target.closest("[data-toggle-depot]");
+  if(depot){
+    e.preventDefault();
+    e.stopPropagation();
+    toggleDepotStock(depot.dataset.toggleDepot);
+    return;
   }
 });
 document.addEventListener("click",e=>{
