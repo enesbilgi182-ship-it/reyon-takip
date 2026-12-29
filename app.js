@@ -311,7 +311,9 @@ document.addEventListener("click",e=>{
   const depot=e.target.closest("[data-toggle-depot]");
   if(depot){
     e.preventDefault();
-    e.stopPropagation();
+    // Ürün kartı da aynı tıklama olayını dinlediği için aynı hedefteki
+    // sonraki document dinleyicilerinin detay penceresini açmasını engelle.
+    e.stopImmediatePropagation();
     toggleDepotStock(depot.dataset.toggleDepot);
     return;
   }

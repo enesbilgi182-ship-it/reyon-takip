@@ -13,3 +13,6 @@ v37 - Depo stok işaretleme
 - İşaret, ürün kartlarında belirgin çerçeveyle gösterilir.
 - Depo stok bilgisi JSON yedeğine dahil edilir ve yedekten geri yüklenir.
 - Çevrimdışı çalışma korunmuştur.
+
+
+Sürüm 38 düzeltmesi: Ürünler listesindeki “Depoda stok var” düğmesine basıldığında ürün detay penceresinin açılmasına neden olan tıklama olayı çakışması giderildi. Düğme artık yalnızca depo stok işaretini açar/kapatır.
